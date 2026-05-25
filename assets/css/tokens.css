@@ -1,0 +1,105 @@
+/* ============================================================
+   БурПарк · design tokens
+   Демо-прототип для B2B-аренды и лизинга бурового оборудования
+   Палитра: индустриальная (угольный + промышленный оранжевый)
+   ============================================================ */
+
+:root {
+  /* ---- Поверхности ---- */
+  --bg:            #F3F5F7;
+  --bg-deep:       #0E1620;
+  --surface:       #FFFFFF;
+  --surface-2:     #F9FAFB;
+
+  /* ---- Бренд ---- */
+  --primary:       #1F2A38;   /* угольный, индустриальный */
+  --primary-light: #344253;
+  --primary-pale:  #E5EAF0;
+  --accent:        #F26419;   /* промышленный оранжевый — буровая, нефть */
+  --accent-pale:   rgba(242, 100, 25, 0.13);
+  --secondary:     #D9A03E;   /* золотистый — для маркеров энергии */
+  --secondary-pale:rgba(217, 160, 62, 0.15);
+
+  /* ---- Семантика ---- */
+  --success:       #2E9B7D;
+  --success-pale:  rgba(46, 155, 125, 0.12);
+  --warning:       #E8A33D;
+  --warning-pale:  rgba(232, 163, 61, 0.15);
+  --error:         #C73E3E;
+  --error-pale:    rgba(199, 62, 62, 0.12);
+  --info:          #3B82C4;
+  --info-pale:     rgba(59, 130, 196, 0.12);
+
+  /* ---- Текст ---- */
+  --text:          #15212F;
+  --text-muted:    #67768A;
+  --text-on-dark:  #FFFFFF;
+  --text-on-dark-muted: rgba(255, 255, 255, 0.7);
+
+  /* ---- Структура ---- */
+  --border:        #E2E6EB;
+  --border-strong: #CAD1DA;
+
+  /* ---- Тени ---- */
+  --shadow-xs:     0 1px 2px rgba(31, 42, 56, 0.04);
+  --shadow-sm:     0 1px 3px rgba(31, 42, 56, 0.06), 0 1px 2px rgba(31, 42, 56, 0.04);
+  --shadow-md:     0 4px 12px rgba(31, 42, 56, 0.08);
+  --shadow-lg:     0 16px 32px rgba(14, 22, 32, 0.16);
+  --shadow-hero:   0 24px 64px rgba(14, 22, 32, 0.32);
+
+  /* ---- Скругления ---- */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 20px;
+  --r-pill: 999px;
+
+  /* ---- Типографика ---- */
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* ---- Layout ---- */
+  --container-max: 1200px;
+  --container-xl:  1360px;
+}
+
+/* ---- Reset ---- */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font);
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+img, svg { display: block; max-width: 100%; }
+button { font-family: inherit; }
+a { color: inherit; }
+
+/* ---- Утилиты ---- */
+.muted    { color: var(--text-muted); }
+.success  { color: var(--success); }
+.warning  { color: var(--warning); }
+.error    { color: var(--error); }
+.mono     { font-family: var(--font-mono); }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+.badge.b-primary { background: var(--primary-pale); color: var(--primary); }
+.badge.b-accent  { background: var(--accent-pale); color: var(--accent); }
+.badge.b-success { background: var(--success-pale); color: var(--success); }
+.badge.b-warning { background: var(--warning-pale); color: var(--warning); }
+.badge.b-error   { background: var(--error-pale); color: var(--error); }
+
+* { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+*::-webkit-scrollbar-track { background: transparent; }
