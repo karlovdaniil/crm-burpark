@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>БурПарк · ЛК клиента</title>
+<link rel="stylesheet" href="assets/css/tokens.css">
+<style>
+  body { font-size: 14px; color: var(--text); background: var(--bg); }
+  .app { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; }
+
+  .sidebar {
+    background: white;
+    border-right: 1px solid var(--border);
+    padding: 24px 0;
+    position: sticky; top: 0; height: 100vh;
+  }
+  .brand {
+    padding: 0 22px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+    font-size: 17px; font-weight: 700;
+  }
+  .brand-mark {
+    width: 32px; height: 32px;
+    background: var(--accent); color: white;
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 13px;
+  }
+  .nav { padding: 12px 0; }
+  .nav-item {
+    padding: 11px 22px;
+    color: var(--text-muted);
+    cursor: pointer;
+    display: flex; align-items: center; gap: 12px;
+    font-size: 14px;
+    border-left: 3px solid transparent;
+    transition: all 0.15s;
+  }
+  .nav-item:hover { background: var(--bg); color: var(--text); }
+  .nav-item.active {
+    background: var(--accent-pale);
+    color: var(--accent);
+    border-left-color: var(--accent);
+    font-weight: 600;
+  }
+  .nav-icon { width: 16px; height: 16px; flex-shrink: 0; }
+  .nav-divider { margin: 12px 22px; border-top: 1px solid var(--border); }
+
+  .header {
+    background: white;
+    padding: 14px 28px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 50;
+  }
+  .header-title { font-size: 19px; font-weight: 700; }
+  .header-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .header-right { display: flex; align-items: center; gap: 12px; }
+  .icon-btn {
+    width: 38px; height: 38px;
+    border-radius: 9px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; position: relative;
+  }
+  .badge-count {
+    position: absolute; top: -4px; right: -4px;
+    background: var(--accent); color: white;
+    font-size: 10px; font-weight: 800;
+    border-radius: 10px;
+    min-width: 17px; height: 17px;
+    padding: 0 4px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .avatar {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px;
+  }
+  .btn {
+    border: none; cursor: pointer;
+    padding: 9px 16px;
+    border-radius: 9px;
+    font-size: 13px; font-weight: 600;
+    font-family: inherit;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { filter: brightness(1.05); }
+  .btn-leasing { background: var(--secondary); color: white; }
+  .btn-secondary { background: var(--bg); border: 1px solid var(--border); color: var(--text); }
+  .btn-secondary:hover { background: white; }
+
+  .content { padding: 24px 28px 80px; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .section { margin-bottom: 28px; }
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .section-title { font-size: 16px; font-weight: 700; }
+  .section-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  .widgets {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 1100px) { .widgets { grid-template-columns: repeat(2, 1fr); } }
+  .widget {
+    background: white;
+    border-radius: 12px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .widget:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .widget-icon {
+    width: 32px; height: 32px;
+    background: var(--primary-pale); color: var(--primary);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 10px;
+  }
+  .widget-icon.accent { background: var(--accent-pale); color: var(--accent); }
+  .widget-icon.gold   { background: var(--secondary-pale); color: #A87C28; }
+  .widget-icon.warn   { background: var(--warning-pale); color: var(--warning); }
+  .widget-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .widget-value { font-size: 26px; font-weight: 800; line-height: 1.1; margin-top: 6px; }
+  .widget-meta { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+  .card {
+    background: white;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+  }
+  .card-title { font-size: 15px; font-weight: 700; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+
+  /* Rig card */
+  .rig-card {
+    background: white;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    padding: 18px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+    border-left: 4px solid var(--text-muted);
+  }
+  .rig-card.rental  { border-left-color: var(--accent); }
+  .rig-card.leasing { border-left-color: var(--secondary); }
+  .rig-card.pending { border-left-color: var(--warning); }
+  .rig-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .rig-head { display: flex; justify-content: space-between; margin-bottom: 12px; }
+  .rig-id { font-weight: 700; color: var(--primary); font-size: 14px; }
+  .rig-name { font-size: 16px; font-weight: 700; margin-top: 4px; }
+  .rig-meta { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+  .rig-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 12px; }
+
+  .pill {
+    display: inline-flex; padding: 3px 9px;
+    border-radius: var(--r-pill);
+    font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.3px;
+  }
+  .pill.success { background: var(--success-pale); color: var(--success); }
+  .pill.warm    { background: var(--accent-pale);  color: var(--accent); }
+  .pill.gold    { background: var(--secondary-pale); color: #A87C28; }
+  .pill.muted   { background: rgba(107,119,138,0.12); color: var(--text-muted); }
+  .pill.error   { background: var(--error-pale);   color: var(--error); }
+  .pill.info    { background: var(--info-pale);    color: var(--info); }
+
+  /* Tabs */
+  .tabs {
+    display: flex; gap: 4px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .tab {
+    padding: 10px 16px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.15s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active.rental  { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab.active.leasing { color: #A87C28; border-bottom-color: var(--secondary); }
+
+  /* Form */
+  .form-row { margin-bottom: 16px; }
+  .form-label {
+    display: block;
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-size: 14px;
+    font-family: inherit;
+    background: white;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(242,100,25,0.15);
+  }
+  .form-textarea { min-height: 90px; resize: vertical; }
+
+  /* Calc result */
+  .calc-result {
+    color: white;
+    border-radius: 14px;
+    padding: 24px;
+  }
+  .calc-result.rental {
+    background: linear-gradient(135deg, var(--accent), #C04E10);
+  }
+  .calc-result.leasing {
+    background: linear-gradient(135deg, var(--secondary), #B0801F);
+  }
+  .calc-result-label { font-size: 12px; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.5px; }
+  .calc-result-value { font-size: 32px; font-weight: 800; margin-top: 6px; }
+  .calc-meta { margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.2); display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .calc-meta-row { font-size: 13px; }
+  .calc-meta-row strong { display: block; font-size: 16px; margin-top: 2px; }
+
+  /* Table */
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .table th, .table td {
+    padding: 11px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .table th {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 700;
+  }
+  .table tr { cursor: pointer; transition: background 0.12s; }
+  .table tbody tr:hover { background: var(--bg); }
+
+  /* Schedule (график лизинговых платежей) */
+  .schedule-row {
+    display: grid;
+    grid-template-columns: 50px 110px 100px 120px 1fr;
+    padding: 10px 14px;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+  }
+  .schedule-row:last-child { border-bottom: none; }
+  .schedule-row.paid { color: var(--text-muted); }
+  .schedule-row.next { background: var(--accent-pale); }
+  .schedule-row.overdue { background: var(--error-pale); color: var(--error); }
+  .schedule-num { font-weight: 700; font-family: var(--font-mono); }
+  .schedule-bar { height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden; }
+  .schedule-bar-fill { height: 100%; background: var(--secondary); }
+
+  /* Events */
+  .event { padding: 12px 0; border-bottom: 1px solid var(--border); display: flex; gap: 12px; }
+  .event:last-child { border-bottom: none; }
+  .event-ico {
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    background: var(--accent-pale); color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .event-ico.gold { background: var(--secondary-pale); color: #A87C28; }
+  .event-ico.warn { background: var(--warning-pale); color: var(--warning); }
+  .event-text { font-size: 13px; line-height: 1.4; }
+  .event-time { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(14,22,32,0.6);
+    z-index: 100;
+    display: none;
+    align-items: center; justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.visible { display: flex; }
+  .modal {
+    background: white;
+    border-radius: 14px;
+    width: 640px; max-width: calc(100vw - 40px);
+    max-height: 86vh;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.3);
+    overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .modal-header {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: flex-start;
+  }
+  .modal-close {
+    background: var(--bg); border: none;
+    width: 32px; height: 32px; border-radius: 8px;
+    cursor: pointer; font-size: 18px; color: var(--text-muted);
+  }
+  .modal-body { padding: 22px; overflow-y: auto; }
+  .modal-actions {
+    padding: 14px 22px;
+    border-top: 1px solid var(--border);
+    display: flex; gap: 10px; justify-content: flex-end;
+  }
+
+  /* Notif */
+  .notif-wrap { position: relative; }
+  .notif-dropdown {
+    position: absolute; top: calc(100% + 8px); right: 0;
+    width: 380px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 16px 32px rgba(14,22,32,0.18);
+    display: none;
+    z-index: 60;
+    overflow: hidden;
+  }
+  .notif-dropdown.visible { display: block; }
+  .notif-header { display: flex; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+  .notif-list { max-height: 380px; overflow-y: auto; }
+  .notif-item { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; gap: 10px; cursor: pointer; }
+  .notif-item:last-child { border-bottom: none; }
+  .notif-item:hover { background: var(--bg); }
+  .notif-item.unread { background: rgba(242,100,25,0.04); }
+  .notif-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-top: 5px; flex-shrink: 0; }
+  .notif-item.read .notif-dot { background: var(--border-strong); }
+  .notif-text { font-size: 13px; line-height: 1.4; }
+  .notif-time { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--primary);
+    color: white;
+    padding: 14px 18px;
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(14,22,32,0.32);
+    font-size: 14px;
+    transform: translateY(150%);
+    transition: transform 0.3s;
+    z-index: 300;
+    max-width: 380px;
+  }
+  .toast.visible { transform: translateY(0); }
+  .toast-title { font-weight: 700; margin-bottom: 2px; }
+  .toast-body { font-size: 12px; opacity: 0.85; }
+
+  /* Rig grid */
+  .rigs-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  }
+  @media (max-width: 980px) { .rigs-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">БП</div>
+      <div>БурПарк<br><span style="font-size:11px;font-weight:400;color:var(--text-muted);">ЛК клиента</span></div>
+    </div>
+    <nav class="nav">
+      <div class="nav-item active" data-view="dashboard" onclick="switchView('dashboard', this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+        Главная
+      </div>
+      <div class="nav-item" data-view="rigs" onclick="switchView('rigs', this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l18 18"/><circle cx="12" cy="12" r="9"/></svg>
+        Моя техника
+      </div>
+      <div class="nav-item" data-view="calc" onclick="switchView('calc', this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/></svg>
+        Калькулятор
+      </div>
+      <div class="nav-item" data-view="catalog" onclick="switchView('catalog', this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Подать заявку
+      </div>
+      <div class="nav-item" data-view="contracts" onclick="switchView('contracts', this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Договоры
+      </div>
+      <div class="nav-item" data-view="finance" onclick="switchView('finance', this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5"/></svg>
+        Финансы
+      </div>
+      <div class="nav-item" data-view="docs" onclick="switchView('docs', this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+        Документы
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-item" data-view="profile" onclick="switchView('profile', this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/></svg>
+        Профиль
+      </div>
+      <div class="nav-item" data-view="support" onclick="switchView('support', this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Поддержка
+      </div>
+    </nav>
+  </aside>
+
+  <main>
+    <div class="header">
+      <div>
+        <div class="header-title" id="hdrTitle">Главная</div>
+        <div class="header-sub">ООО «Скважина-Сервис» · Михайлов Д.Н. (директор по производству)</div>
+      </div>
+      <div class="header-right">
+        <button class="btn btn-primary" onclick="switchView('calc', document.querySelector('[data-view=calc]'))">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Новая заявка
+        </button>
+        <div class="notif-wrap">
+          <div class="icon-btn" onclick="toggleNotif(event)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="badge-count" id="notifBadge">3</span>
+          </div>
+          <div class="notif-dropdown" id="notifDropdown">
+            <div class="notif-header"><strong>Уведомления</strong><button onclick="markAllRead()" style="background:none;border:none;color:var(--accent);font-size:12px;font-weight:600;cursor:pointer;">Прочитать все</button></div>
+            <div class="notif-list" id="notifList"></div>
+          </div>
+        </div>
+        <div class="avatar">МД</div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="view active" id="view-dashboard">
+        <div class="widgets">
+          <div class="widget" onclick="switchView('rigs', document.querySelector('[data-view=rigs]'))">
+            <div class="widget-icon accent"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg></div>
+            <div class="widget-label">На скважинах</div>
+            <div class="widget-value">8</div>
+            <div class="widget-meta">из 12 единиц</div>
+          </div>
+          <div class="widget">
+            <div class="widget-icon accent"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg></div>
+            <div class="widget-label">В аренде</div>
+            <div class="widget-value">5</div>
+            <div class="widget-meta">активных договоров</div>
+          </div>
+          <div class="widget">
+            <div class="widget-icon gold"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/></svg></div>
+            <div class="widget-label">В лизинге</div>
+            <div class="widget-value">3</div>
+            <div class="widget-meta">долгосрочно</div>
+          </div>
+          <div class="widget warn">
+            <div class="widget-icon warn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7"/></svg></div>
+            <div class="widget-label">К оплате</div>
+            <div class="widget-value">1.4<span style="font-size:14px;color:var(--text-muted);"> млн</span></div>
+            <div class="widget-meta">3 счёта + платёж</div>
+          </div>
+          <div class="widget">
+            <div class="widget-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/></svg></div>
+            <div class="widget-label">Ближайший платёж</div>
+            <div class="widget-value">01.06</div>
+            <div class="widget-meta">560 тыс ₽ · FIN-0061</div>
+          </div>
+        </div>
+
+        <div class="grid-2-1">
+          <div class="card">
+            <div class="section-header">
+              <div>
+                <div class="card-title">Активные установки</div>
+                <div class="section-sub">Текущие скважины и моточасы</div>
+              </div>
+              <button class="btn btn-secondary" onclick="switchView('rigs', document.querySelector('[data-view=rigs]'))">Все →</button>
+            </div>
+            <div id="dashRigs"></div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:14px;">Лента событий</div>
+            <div id="eventsFeed"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGS -->
+      <div class="view" id="view-rigs">
+        <div class="tabs">
+          <div class="tab active rental" data-tab="all" onclick="setRigsTab(this,'all')">Все · 12</div>
+          <div class="tab rental"        data-tab="rental"  onclick="setRigsTab(this,'rental')">Аренда · 5</div>
+          <div class="tab leasing"       data-tab="leasing" onclick="setRigsTab(this,'leasing')">Лизинг · 3</div>
+        </div>
+        <div class="rigs-grid" id="rigsList"></div>
+      </div>
+
+      <!-- CALC -->
+      <div class="view" id="view-calc">
+        <div class="tabs">
+          <div class="tab active rental" data-tab="rental"  onclick="setCalcTab(this,'rental')">Аренда</div>
+          <div class="tab leasing"       data-tab="leasing" onclick="setCalcTab(this,'leasing')">Лизинг</div>
+        </div>
+
+        <div class="grid-2" id="calcRental">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:16px;">Параметры аренды</div>
+            <div class="form-row">
+              <label class="form-label">Тип установки</label>
+              <select class="form-select" id="rRig" onchange="recalcRental()">
+                <option value="УРБ-2А-2">УРБ-2А-2 (гидрогеология до 250 м)</option>
+                <option value="МБУ-150">МБУ-150 (малогабарит, 150 м)</option>
+                <option value="ЗИФ-650М">ЗИФ-650М (геология, 650 м)</option>
+                <option value="БУ-2500ЭП">БУ-2500ЭП (нефтегаз, 2500 м)</option>
+                <option value="Atlas Copco T-35">Atlas Copco T-35 (карьер)</option>
+              </select>
+            </div>
+            <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <div>
+                <label class="form-label">Срок, смены</label>
+                <input class="form-input" type="number" id="rShifts" value="30" min="1" max="365" oninput="recalcRental()">
+              </div>
+              <div>
+                <label class="form-label">С оператором</label>
+                <select class="form-select" id="rOperator" onchange="recalcRental()">
+                  <option value="yes">Да (+15%)</option>
+                  <option value="no">Без оператора</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <label class="form-label">Регион выезда</label>
+              <select class="form-select" id="rRegion" onchange="recalcRental()">
+                <option value="local">Московский регион</option>
+                <option value="medium">До 1000 км (+20%)</option>
+                <option value="far">Север/Сибирь (+40%)</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <div class="calc-result rental">
+              <div class="calc-result-label">Стоимость аренды</div>
+              <div class="calc-result-value" id="rTotal">—</div>
+              <div class="calc-meta">
+                <div class="calc-meta-row">Ставка/смена<strong id="rRate">—</strong></div>
+                <div class="calc-meta-row">Срок<strong id="rDuration">—</strong></div>
+                <div class="calc-meta-row">Выезд бригады<strong id="rDelivery">в течение 5 дней</strong></div>
+                <div class="calc-meta-row">Топливо<strong>оплачивает клиент</strong></div>
+              </div>
+              <button class="btn btn-secondary" style="margin-top:18px;width:100%;justify-content:center;background:white;color:var(--accent);" onclick="createReqFromCalc('rental')">Подать заявку на аренду →</button>
+            </div>
+            <div style="background:var(--bg);border-radius:10px;padding:14px;margin-top:14px;font-size:12px;color:var(--text-muted);line-height:1.6;">
+              <strong style="color:var(--text);">В стоимость входит:</strong><br>
+              • Доставка установки на объект<br>
+              • Монтаж и пусконаладка<br>
+              • Опционально — оператор-буровик с лицензией<br>
+              • Базовая страховка ответственности
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2" id="calcLeasing" style="display:none;">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:16px;">Параметры лизинга</div>
+            <div class="form-row">
+              <label class="form-label">Модель установки</label>
+              <select class="form-select" id="lRig" onchange="recalcLeasing()">
+                <option value="БУ-2500ЭП">БУ-2500ЭП — 36 млн ₽</option>
+                <option value="БУ-3000ЭУК">БУ-3000ЭУК — 52 млн ₽</option>
+                <option value="ЗИФ-650М">ЗИФ-650М — 18.5 млн ₽</option>
+                <option value="Atlas Copco T-35">Atlas Copco T-35 — 22 млн ₽</option>
+                <option value="М-20">Колтюбинг М-20 — 28 млн ₽</option>
+              </select>
+            </div>
+            <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <div>
+                <label class="form-label">Срок, лет</label>
+                <select class="form-select" id="lTerm" onchange="recalcLeasing()">
+                  <option value="2">2 года</option>
+                  <option value="3" selected>3 года</option>
+                  <option value="5">5 лет</option>
+                  <option value="7">7 лет</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label">Первый взнос, %</label>
+                <input class="form-input" type="number" id="lDownPct" value="20" min="0" max="50" step="5" oninput="recalcLeasing()">
+              </div>
+            </div>
+            <div class="form-row">
+              <label class="form-label">Удорожание в год</label>
+              <select class="form-select" id="lRate" onchange="recalcLeasing()">
+                <option value="8">8% (стандарт)</option>
+                <option value="6">6% (премиум-клиент)</option>
+                <option value="10">10% (повышенный риск)</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <div class="calc-result leasing">
+              <div class="calc-result-label">Ежемесячный платёж</div>
+              <div class="calc-result-value" id="lMonthly">—</div>
+              <div class="calc-meta">
+                <div class="calc-meta-row">Первый взнос<strong id="lDown">—</strong></div>
+                <div class="calc-meta-row">Срок<strong id="lTermLabel">—</strong></div>
+                <div class="calc-meta-row">Сумма выплат<strong id="lTotal">—</strong></div>
+                <div class="calc-meta-row">Удорожание<strong id="lMarkup">—</strong></div>
+              </div>
+              <button class="btn btn-secondary" style="margin-top:18px;width:100%;justify-content:center;background:white;color:#A87C28;" onclick="createReqFromCalc('leasing')">Подать заявку на лизинг →</button>
+            </div>
+            <div style="background:var(--bg);border-radius:10px;padding:14px;margin-top:14px;font-size:12px;color:var(--text-muted);line-height:1.6;">
+              <strong style="color:var(--text);">Что включено в лизинг:</strong><br>
+              • Право выкупа по остаточной стоимости в конце срока<br>
+              • КАСКО на весь срок договора<br>
+              • Сервисное обслуживание по моточасам<br>
+              • Скоринг 3–5 рабочих дней
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="schedulePreview" style="margin-top:20px;display:none;">
+          <div class="section-header">
+            <div>
+              <div class="card-title">График платежей</div>
+              <div class="section-sub">Первые 6 месяцев · полный график доступен в договоре</div>
+            </div>
+          </div>
+          <div id="scheduleBody"></div>
+        </div>
+      </div>
+
+      <!-- CATALOG (заявка) -->
+      <div class="view" id="view-catalog">
+        <div class="card" style="margin-bottom:16px;">
+          <div style="display:flex;gap:10px;align-items:center;">
+            <input class="form-input" placeholder="Поиск по модели или типу..." style="flex:1;" oninput="filterCatalog(this.value)">
+            <select class="form-select" style="max-width:200px;" id="catType" onchange="filterCatalog(document.querySelector('.form-input').value)">
+              <option value="all">Все типы</option>
+              <option value="Гидрогеология">Гидрогеология</option>
+              <option value="Геология">Геологоразведка</option>
+              <option value="Нефтегаз">Нефтегаз</option>
+              <option value="Карьер">Карьерное</option>
+              <option value="Колтюбинг">Колтюбинг</option>
+            </select>
+          </div>
+        </div>
+        <div class="rigs-grid" id="catalogGrid"></div>
+      </div>
+
+      <!-- CONTRACTS -->
+      <div class="view" id="view-contracts">
+        <div class="tabs">
+          <div class="tab active rental"  data-tab="rental"  onclick="setContractTab(this,'rental')">Аренда · 5</div>
+          <div class="tab leasing"        data-tab="leasing" onclick="setContractTab(this,'leasing')">Лизинг · 3</div>
+        </div>
+        <div class="card">
+          <div id="contractsBody"></div>
+        </div>
+      </div>
+
+      <!-- FINANCE -->
+      <div class="view" id="view-finance">
+        <div class="widgets" style="grid-template-columns:repeat(4,1fr);">
+          <div class="widget">
+            <div class="widget-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5"/></svg></div>
+            <div class="widget-label">Баланс</div>
+            <div class="widget-value">+220<span style="font-size:14px;color:var(--text-muted);"> тыс ₽</span></div>
+            <div class="widget-meta" style="color:var(--success);">Предоплата</div>
+          </div>
+          <div class="widget warn">
+            <div class="widget-icon warn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg></div>
+            <div class="widget-label">К оплате</div>
+            <div class="widget-value">1.4<span style="font-size:14px;color:var(--text-muted);"> млн</span></div>
+            <div class="widget-meta">3 счёта + 1 платёж</div>
+          </div>
+          <div class="widget">
+            <div class="widget-icon accent"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+            <div class="widget-label">Аренда YTD</div>
+            <div class="widget-value">4.2<span style="font-size:14px;color:var(--text-muted);"> млн</span></div>
+          </div>
+          <div class="widget">
+            <div class="widget-icon gold"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/></svg></div>
+            <div class="widget-label">Лизинг YTD</div>
+            <div class="widget-value">8.7<span style="font-size:14px;color:var(--text-muted);"> млн</span></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:14px;">Счета аренды</div>
+            <table class="table">
+              <thead><tr><th>Счёт</th><th>Договор</th><th>Сумма</th><th>Срок</th><th>Статус</th></tr></thead>
+              <tbody id="invoicesBody"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:14px;">Ближайшие лизинговые платежи</div>
+            <div id="leasingScheduleBody"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DOCS -->
+      <div class="view" id="view-docs">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:14px;">Документы</div>
+          <table class="table">
+            <thead><tr><th>Документ</th><th>Тип</th><th>Привязка</th><th>Дата</th><th></th></tr></thead>
+            <tbody id="docsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PROFILE -->
+      <div class="view" id="view-profile">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:16px;">Компания</div>
+            <div class="form-row"><label class="form-label">Название</label><input class="form-input" value="ООО «Скважина-Сервис»"></div>
+            <div class="form-row"><label class="form-label">ИНН</label><input class="form-input" value="7724256781"></div>
+            <div class="form-row"><label class="form-label">Юридический адрес</label><input class="form-input" value="г. Казань, ул. Промышленная, 47"></div>
+            <div class="form-row"><label class="form-label">Менеджер БурПарка</label><input class="form-input" value="Орлова Е.К. (+7 905 111-22-33)" readonly></div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:16px;">Скоринг и условия</div>
+            <div style="text-align:center;padding:16px;background:linear-gradient(135deg,var(--success),#1F6F58);color:white;border-radius:10px;margin-bottom:16px;">
+              <div style="font-size:48px;font-weight:800;line-height:1;">A</div>
+              <div style="font-size:13px;opacity:0.85;margin-top:6px;">Кредитный скоринг · максимальная категория</div>
+            </div>
+            <div style="font-size:14px;line-height:1.7;">
+              <div style="padding:10px 0;border-bottom:1px solid var(--border);"><strong>Лимит лизинга:</strong> до 80 млн ₽</div>
+              <div style="padding:10px 0;border-bottom:1px solid var(--border);"><strong>Минимальный взнос:</strong> от 0%</div>
+              <div style="padding:10px 0;border-bottom:1px solid var(--border);"><strong>Ставка удорожания:</strong> от 6% годовых</div>
+              <div style="padding:10px 0;"><strong>Скоринг:</strong> в день обращения</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUPPORT -->
+      <div class="view" id="view-support">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:16px;">Связаться</div>
+            <div style="padding:14px 0;border-bottom:1px solid var(--border);">
+              <div style="font-weight:700;">📞 Менеджер</div>
+              <div style="color:var(--text-muted);font-size:13px;margin-top:4px;">Орлова Е.К. · +7 905 111-22-33 · в сети</div>
+              <button class="btn btn-primary" style="margin-top:8px;" onclick="showToast('Звонок','Соединяю с Орловой Е.К.')">Позвонить</button>
+            </div>
+            <div style="padding:14px 0;border-bottom:1px solid var(--border);">
+              <div style="font-weight:700;">🛠 Сервисная линия 24/7</div>
+              <div style="color:var(--text-muted);font-size:13px;margin-top:4px;">8 800 555-67-89</div>
+            </div>
+            <div style="padding:14px 0;">
+              <div style="font-weight:700;">✉ Email</div>
+              <div style="color:var(--text-muted);font-size:13px;margin-top:4px;">support@burpark.example</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:16px;">Частые вопросы</div>
+            <div style="font-size:14px;line-height:1.7;">
+              <div style="padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer;" onclick="showToast('FAQ','Расширенный ответ открыт')">▸ Чем аренда отличается от лизинга?</div>
+              <div style="padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer;" onclick="showToast('FAQ','Расширенный ответ открыт')">▸ Сколько длится скоринг по лизингу?</div>
+              <div style="padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer;" onclick="showToast('FAQ','Расширенный ответ открыт')">▸ Можно ли выкупить установку досрочно?</div>
+              <div style="padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer;" onclick="showToast('FAQ','Расширенный ответ открыт')">▸ Как заказать расходники к арендованной установке?</div>
+              <div style="padding:10px 0;cursor:pointer;" onclick="showToast('FAQ','Расширенный ответ открыт')">▸ Что делать при поломке на скважине?</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal" onclick="if(event.target===this) closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div id="modalTitle" style="font-size:17px;font-weight:700;"></div>
+        <div id="modalSub" style="font-size:12px;color:var(--text-muted);margin-top:2px;"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <div class="toast-title" id="toastTitle"></div>
+  <div class="toast-body" id="toastBody"></div>
+</div>
+
+<script>
+/* ===== DATA ===== */
+const RIG_TYPES = {
+  'УРБ-2А-2':        { type:'Гидрогеология', depth:250,  price: 6500000 },
+  'УРБ-4Т':          { type:'Гидрогеология', depth:300,  price: 7800000 },
+  'МБУ-150':         { type:'Малогабарит',   depth:150,  price: 4200000 },
+  'ЗИФ-650М':        { type:'Геология',      depth:650,  price:18500000 },
+  'СБА-500':         { type:'Геология',      depth:500,  price:14200000 },
+  'БУ-2500ЭП':       { type:'Нефтегаз',      depth:2500, price:36000000 },
+  'БУ-3000ЭУК':      { type:'Нефтегаз',      depth:3000, price:52000000 },
+  'Atlas Copco T-35':{ type:'Карьер',        depth:35,   price:22000000 },
+  'Sandvik DR461':   { type:'Карьер',        depth:50,   price:24500000 },
+  'М-20':            { type:'Колтюбинг',     depth:2000, price:28000000 }
+};
+
+// Установки клиента
+const MY_RIGS = [
+  { id:'RIG-042', model:'БУ-2500ЭП',     ownership:'rental',  status:'work',  well:'WELL-2026-1842', depth_done:1840, depth_total:2400, hours:6840, region:'Тюменская обл.', contract:'LEASE-2026-0142' },
+  { id:'RIG-051', model:'БУ-3000ЭУК',    ownership:'leasing', status:'work',  well:'WELL-2026-1718', depth_done:2680, depth_total:2950, hours:5120, region:'Тюменская обл.', contract:'FIN-2026-0078' },
+  { id:'RIG-067', model:'УРБ-2А-2',      ownership:'rental',  status:'work',  well:'WELL-2026-2104', depth_done:120,  depth_total:250,  hours:3420, region:'Татарстан',       contract:'LEASE-2026-0138' },
+  { id:'RIG-084', model:'ЗИФ-650М',      ownership:'rental',  status:'work',  well:'WELL-2026-1956', depth_done:480,  depth_total:650,  hours:8120, region:'Свердловская обл.', contract:'LEASE-2026-0135' },
+  { id:'RIG-118', model:'Atlas Copco T-35', ownership:'leasing', status:'work', well:'CAREER-2026-22', depth_done:18, depth_total:35,  hours:2840, region:'Красноярский край', contract:'FIN-2026-0061' },
+  { id:'RIG-128', model:'М-20',          ownership:'rental',  status:'work',  well:'WELL-2026-1788', depth_done:1100, depth_total:2000, hours:4200, region:'Тюменская обл.', contract:'LEASE-2026-0140' },
+  { id:'RIG-145', model:'МБУ-150',       ownership:'rental',  status:'work',  well:'WELL-2026-2042', depth_done:80,   depth_total:150,  hours:1820, region:'Новосибирская обл.', contract:'LEASE-2026-0144' },
+  { id:'RIG-156', model:'Sandvik DR461', ownership:'leasing', status:'idle',  well:'—',              depth_done:0,    depth_total:0,    hours:5400, region:'Краснодарский край', contract:'FIN-2026-0072' },
+  { id:'RIG-198', model:'БУ-3000ЭУК',    ownership:'leasing', status:'work',  well:'WELL-2026-1612', depth_done:2400, depth_total:2900, hours:9200, region:'Тюменская обл.', contract:'FIN-2026-0055' },
+  { id:'RIG-204', model:'СБА-500',       ownership:'pending', status:'transit', well:'—',            depth_done:0,    depth_total:0,    hours:0,    region:'в пути',           contract:'REQ-2026-1041 (скоринг)' },
+  { id:'RIG-211', model:'ЗИФ-650М',      ownership:'rental',  status:'work',  well:'WELL-2026-2188', depth_done:340,  depth_total:600,  hours:6800, region:'Татарстан',         contract:'LEASE-2026-0146' },
+  { id:'RIG-222', model:'УРБ-4Т',        ownership:'rental',  status:'work',  well:'WELL-2026-2266', depth_done:200,  depth_total:300,  hours:2420, region:'Татарстан',         contract:'LEASE-2026-0148' }
+];
+
+const RENTAL_CONTRACTS = [
+  { id:'LEASE-2026-0142', rig:'RIG-042', model:'БУ-2500ЭП',  start:'01.04.2026', end:'30.06.2026', rate:165000, shifts:90,  total:14850000, region:'Тюменская обл.' },
+  { id:'LEASE-2026-0140', rig:'RIG-128', model:'М-20',       start:'15.04.2026', end:'14.07.2026', rate:185000, shifts:90,  total:16650000, region:'Тюменская обл.' },
+  { id:'LEASE-2026-0138', rig:'RIG-067', model:'УРБ-2А-2',   start:'10.04.2026', end:'29.05.2026', rate:42000,  shifts:50,  total:2100000,  region:'Татарстан', risk:true },
+  { id:'LEASE-2026-0135', rig:'RIG-084', model:'ЗИФ-650М',   start:'01.05.2026', end:'31.05.2026', rate:58000,  shifts:30,  total:1740000,  region:'Свердловская обл.', risk:true },
+  { id:'LEASE-2026-0144', rig:'RIG-145', model:'МБУ-150',    start:'05.05.2026', end:'30.07.2026', rate:38000,  shifts:60,  total:2280000,  region:'Новосибирская обл.' }
+];
+
+const LEASING_CONTRACTS = [
+  { id:'FIN-2026-0078', rig:'RIG-051', model:'БУ-3000ЭУК',    amount:48000000, term:60, paid:8,  monthly:920000, next:'01.06.2026', overdue:false, down:9600000 },
+  { id:'FIN-2026-0061', rig:'RIG-118', model:'Atlas Copco T-35', amount:18500000, term:36, paid:12, monthly:560000, next:'15.06.2026', overdue:false, down:3700000 },
+  { id:'FIN-2026-0055', rig:'RIG-198', model:'БУ-3000ЭУК',    amount:52000000, term:60, paid:18, monthly:980000, next:'10.06.2026', overdue:false, down:10400000 }
+];
+
+const INVOICES = [
+  ['INV-2026-318', 'LEASE-2026-0142', '4 950 000', '01.06.2026', 'к оплате'],
+  ['INV-2026-317', 'LEASE-2026-0140', '5 550 000', '01.06.2026', 'к оплате'],
+  ['INV-2026-310', 'LEASE-2026-0142', '4 950 000', '01.05.2026', 'оплачен'],
+  ['INV-2026-309', 'LEASE-2026-0138', '630 000',   '01.05.2026', 'оплачен'],
+  ['INV-2026-302', 'LEASE-2026-0140', '5 550 000', '01.05.2026', 'оплачен']
+];
+
+const EVENTS = [
+  { ico:'🛢', text:'<strong>RIG-067</strong> начал бурение на WELL-2026-2104, проходка 120 м', time:'2 ч назад' },
+  { ico:'💰', text:'Лизинговый платёж по <strong>FIN-2026-0078</strong> принят: 920 000 ₽', time:'вчера', kind:'gold' },
+  { ico:'📋', text:'Заявка <strong>REQ-2026-1041</strong> (лизинг СБА-500) — документы переданы на скоринг', time:'вчера', kind:'warn' },
+  { ico:'⚙', text:'<strong>RIG-156</strong> прибыл на базу для ТО-2 (3000 моточасов)', time:'2 дня назад' },
+  { ico:'✓', text:'Скважина <strong>WELL-2026-1612</strong> сдана заказчику, акт подписан', time:'3 дня назад' }
+];
+
+const NOTIFICATIONS = [
+  { unread:true,  time:'2 ч назад',  html:'<strong>RIG-067</strong>: начало бурения WELL-2026-2104, проходка 120 м из 250.' },
+  { unread:true,  time:'8 ч назад',  html:'Скоринг по <strong>REQ-2026-1041</strong>: дополнительные документы получены. Ждите решения.' },
+  { unread:true,  time:'1 день',     html:'Счёт <strong>INV-2026-318</strong> к оплате до 01.06.2026, сумма 4.95 млн ₽.' },
+  { unread:false, time:'2 дня',      html:'Договор <strong>LEASE-2026-0138</strong> завершается через 4 дня — продлить?' },
+  { unread:false, time:'3 дня',      html:'Акт по <strong>WELL-2026-1612</strong> подписан, договор закрыт.' }
+];
+
+/* ===== HELPERS ===== */
+function showToast(title, body) {
+  document.getElementById('toastTitle').textContent = title;
+  document.getElementById('toastBody').textContent = body || '';
+  const t = document.getElementById('toast');
+  t.classList.add('visible');
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => t.classList.remove('visible'), 3000);
+}
+function openModal(title, sub, body, actions) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalSub').textContent = sub || '';
+  document.getElementById('modalBody').innerHTML = body || '';
+  document.getElementById('modalActions').innerHTML = actions || '<button class="btn btn-secondary" onclick="closeModal()">Закрыть</button>';
+  document.getElementById('modal').classList.add('visible');
+}
+function closeModal() { document.getElementById('modal').classList.remove('visible'); }
+
+const TITLES = {
+  dashboard:['Главная','ООО «Скважина-Сервис» · Михайлов Д.Н. (директор по производству)'],
+  rigs:     ['Моя техника','Установки в аренде, в лизинге и в ожидании'],
+  calc:     ['Калькулятор','Сравните аренду и лизинг на одной модели'],
+  catalog:  ['Подать заявку','Каталог установок с фильтрами'],
+  contracts:['Договоры','Аренда и лизинг'],
+  finance:  ['Финансы','Баланс, счета аренды, график лизинга'],
+  docs:     ['Документы','Договоры, акты, паспорта'],
+  profile:  ['Профиль','Компания и условия лизинга'],
+  support:  ['Поддержка','Связаться и FAQ']
+};
+function switchView(view, el) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+  else { const x = document.querySelector('[data-view=' + view + ']'); if (x) x.classList.add('active'); }
+  const [t, s] = TITLES[view] || [view,''];
+  document.getElementById('hdrTitle').textContent = t;
+  document.querySelector('.header-sub').textContent = s;
+}
+
+/* ===== RIG CARDS ===== */
+function rigCardHTML(r) {
+  const STATUS_TXT = {
+    work:    { label:'Бурит', pill:'success' },
+    idle:    { label:'Простой', pill:'muted' },
+    transit: { label:'В транзите', pill:'info' }
+  };
+  const OWN_TXT = {
+    rental:  { label:'Аренда', pill:'warm' },
+    leasing: { label:'Лизинг', pill:'gold' },
+    pending: { label:'Скоринг', pill:'info' }
+  };
+  const st = STATUS_TXT[r.status];
+  const ow = OWN_TXT[r.ownership];
+  const pct = r.depth_total > 0 ? Math.round(r.depth_done / r.depth_total * 100) : 0;
+  return `
+    <div class="rig-card ${r.ownership}" onclick="openRigCard('${r.id}')">
+      <div class="rig-head">
+        <div>
+          <div class="rig-id">${r.id} · ${r.model}</div>
+          <div class="rig-name">${r.well !== '—' ? r.well : '<span style="color:var(--text-muted);">' + (r.ownership === 'pending' ? 'Ожидает скоринг' : 'Простой') + '</span>'}</div>
+          <div class="rig-meta">${r.region} · моточасы ${r.hours.toLocaleString('ru')}</div>
+        </div>
+        <div style="text-align:right;display:flex;flex-direction:column;gap:4px;align-items:flex-end;">
+          <span class="pill ${ow.pill}">${ow.label}</span>
+          <span class="pill ${st.pill}">${st.label}</span>
+        </div>
+      </div>
+      ${r.depth_total > 0 ? `
+        <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.4px;font-weight:600;">Проходка: ${r.depth_done} / ${r.depth_total} м (${pct}%)</div>
+        <div style="height:6px;background:var(--bg);border-radius:3px;overflow:hidden;"><div style="height:100%;background:var(--accent);width:${pct}%;"></div></div>
+      ` : ''}
+      <div class="rig-foot">
+        <span style="color:var(--text-muted);">Договор: <strong style="color:var(--text);">${r.contract}</strong></span>
+      </div>
+    </div>
+  `;
+}
+let _rigsTab = 'all';
+function setRigsTab(el, t) {
+  document.querySelectorAll('#view-rigs .tab').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+  _rigsTab = t;
+  renderRigs();
+}
+function renderRigs() {
+  let list = MY_RIGS;
+  if (_rigsTab !== 'all') list = list.filter(r => r.ownership === _rigsTab);
+  document.getElementById('rigsList').innerHTML = list.map(rigCardHTML).join('');
+}
+function renderDashRigs() {
+  const list = MY_RIGS.filter(r => r.status === 'work').slice(0, 3);
+  document.getElementById('dashRigs').innerHTML = list.map(rigCardHTML).join('');
+}
+function openRigCard(id) {
+  const r = MY_RIGS.find(x => x.id === id);
+  if (!r) return;
+  const rt = RIG_TYPES[r.model] || {};
+  openModal(r.id + ' · ' + r.model, `${rt.type || ''} · глубина бурения до ${rt.depth || '—'} м`, `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;">
+      <div style="background:var(--bg);padding:12px;border-radius:9px;"><div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">Тип владения</div><div style="font-weight:700;margin-top:2px;">${r.ownership === 'rental' ? 'Аренда' : r.ownership === 'leasing' ? 'Лизинг' : 'Скоринг'}</div></div>
+      <div style="background:var(--bg);padding:12px;border-radius:9px;"><div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">Договор</div><div style="font-weight:700;margin-top:2px;font-size:12px;">${r.contract}</div></div>
+      <div style="background:var(--bg);padding:12px;border-radius:9px;"><div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">Текущая скважина</div><div style="font-weight:700;margin-top:2px;">${r.well}</div></div>
+      <div style="background:var(--bg);padding:12px;border-radius:9px;"><div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">Регион</div><div style="font-weight:700;margin-top:2px;">${r.region}</div></div>
+      <div style="background:var(--bg);padding:12px;border-radius:9px;"><div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">Моточасы</div><div style="font-weight:700;margin-top:2px;">${r.hours.toLocaleString('ru')} ч</div></div>
+      <div style="background:var(--bg);padding:12px;border-radius:9px;"><div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">Проходка</div><div style="font-weight:700;margin-top:2px;">${r.depth_done} / ${r.depth_total || '—'} м</div></div>
+    </div>
+    <div style="background:var(--primary-pale);padding:12px;border-radius:9px;font-size:13px;line-height:1.6;">
+      <strong>Расходники:</strong> на установке стоит 2 коронки PDC, ресурс ~80%. Заказать запас?
+    </div>
+  `, `
+    <button class="btn btn-secondary" onclick="closeModal()">Закрыть</button>
+    <button class="btn btn-secondary" onclick="closeModal();showToast('Расходники','Корзина расходников открыта')">🔩 Заказать расходник</button>
+    <button class="btn btn-primary" onclick="closeModal();showToast('Сервис','Заявка на ТО создана')">🛠 Заявка на ТО</button>
+  `);
+}
+
+/* ===== CALCULATOR ===== */
+let _calcTab = 'rental';
+function setCalcTab(el, t) {
+  document.querySelectorAll('#view-calc .tab').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+  _calcTab = t;
+  document.getElementById('calcRental').style.display  = t === 'rental'  ? '' : 'none';
+  document.getElementById('calcLeasing').style.display = t === 'leasing' ? '' : 'none';
+  document.getElementById('schedulePreview').style.display = t === 'leasing' ? '' : 'none';
+  if (t === 'rental') recalcRental(); else recalcLeasing();
+}
+
+// Аренда: ставка зависит от модели + множители
+const RENTAL_RATES = {
+  'УРБ-2А-2': 42000,
+  'МБУ-150':  38000,
+  'ЗИФ-650М': 58000,
+  'БУ-2500ЭП':165000,
+  'Atlas Copco T-35': 138000
+};
+function recalcRental() {
+  const rig = document.getElementById('rRig').value;
+  const shifts = +document.getElementById('rShifts').value || 1;
+  const op = document.getElementById('rOperator').value;
+  const reg = document.getElementById('rRegion').value;
+  let rate = RENTAL_RATES[rig] || 50000;
+  if (op === 'yes') rate *= 1.15;
+  if (reg === 'medium') rate *= 1.2;
+  if (reg === 'far') rate *= 1.4;
+  const total = rate * shifts;
+  document.getElementById('rRate').textContent = Math.round(rate).toLocaleString('ru') + ' ₽';
+  document.getElementById('rDuration').textContent = shifts + ' смен (~' + Math.ceil(shifts/30) + ' мес)';
+  document.getElementById('rTotal').textContent = (total / 1000000).toFixed(2) + ' млн ₽';
+}
+
+// Лизинг: формула финансовой ренты
+function recalcLeasing() {
+  const model = document.getElementById('lRig').value;
+  const price = RIG_TYPES[model]?.price || 30000000;
+  const termY = +document.getElementById('lTerm').value || 3;
+  const downPct = +document.getElementById('lDownPct').value || 20;
+  const ratePct = +document.getElementById('lRate').value || 8;
+  const months = termY * 12;
+  const down = price * downPct / 100;
+  const financed = price - down;
+  // Простая модель: общее удорожание = ratePct% × срок
+  const total = financed * (1 + ratePct / 100 * termY);
+  const monthly = total / months;
+  const markup = total - financed;
+  document.getElementById('lMonthly').textContent = Math.round(monthly).toLocaleString('ru') + ' ₽';
+  document.getElementById('lDown').textContent = (down/1e6).toFixed(2) + ' млн ₽';
+  document.getElementById('lTermLabel').textContent = months + ' мес';
+  document.getElementById('lTotal').textContent = ((total + down)/1e6).toFixed(1) + ' млн ₽';
+  document.getElementById('lMarkup').textContent = (markup/1e6).toFixed(2) + ' млн ₽ (' + (ratePct * termY).toFixed(0) + '%)';
+  renderSchedule(monthly, months);
+}
+
+function renderSchedule(monthly, months) {
+  const sched = [];
+  const startDate = new Date(2026, 6, 1); // 01.07.2026
+  for (let i = 1; i <= Math.min(6, months); i++) {
+    const d = new Date(startDate);
+    d.setMonth(d.getMonth() + i - 1);
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    sched.push({ num: i, date: dd + '.' + mm + '.' + d.getFullYear(), amount: Math.round(monthly) });
+  }
+  document.getElementById('scheduleBody').innerHTML = sched.map((s, i) => `
+    <div class="schedule-row ${i === 0 ? 'next' : ''}">
+      <div class="schedule-num">#${s.num}</div>
+      <div>${s.date}</div>
+      <div style="font-weight:700;">${s.amount.toLocaleString('ru')} ₽</div>
+      <div style="color:var(--text-muted);">${i === 0 ? 'следующий' : 'плановый'}</div>
+      <div class="schedule-bar"><div class="schedule-bar-fill" style="width:${(s.num / months * 100).toFixed(1)}%;"></div></div>
+    </div>
+  `).join('');
+}
+
+function createReqFromCalc(kind) {
+  const id = 'REQ-2026-10' + String(43 + Math.floor(Math.random() * 9)).padStart(2,'0');
+  showToast('Заявка отправлена', id + ' создана. ' + (kind === 'leasing' ? 'Скоринг 3–5 дней.' : 'Ответ в течение часа.'));
+  setTimeout(() => switchView('contracts', document.querySelector('[data-view=contracts]')), 800);
+}
+
+/* ===== CATALOG ===== */
+function renderCatalog(query = '', type = 'all') {
+  const q = query.trim().toLowerCase();
+  const items = Object.keys(RIG_TYPES).filter(name => {
+    const rt = RIG_TYPES[name];
+    if (type !== 'all' && rt.type !== type) return false;
+    if (q && !(name.toLowerCase().includes(q) || rt.type.toLowerCase().includes(q))) return false;
+    return true;
+  });
+  document.getElementById('catalogGrid').innerHTML = items.map(name => {
+    const rt = RIG_TYPES[name];
+    return `
+      <div class="rig-card" onclick="showCatalogDetail('${name}')">
+        <div class="rig-head">
+          <div>
+            <div class="rig-id">${rt.type}</div>
+            <div class="rig-name">${name}</div>
+            <div class="rig-meta">глубина бурения до ${rt.depth.toLocaleString('ru')} м · цена ${(rt.price/1e6).toFixed(1)} млн ₽</div>
+          </div>
+          <div style="text-align:right;">
+            <span class="pill warm">аренда</span>
+            <span class="pill gold" style="margin-top:4px;display:inline-block;">лизинг</span>
+          </div>
+        </div>
+        <div class="rig-foot">
+          <span style="color:var(--success);">✓ Свободно в Тюмени, Татарстане, Новосибирске</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+function filterCatalog(query) {
+  const type = document.getElementById('catType').value;
+  renderCatalog(query, type);
+}
+function showCatalogDetail(name) {
+  const rt = RIG_TYPES[name];
+  const rentalRate = RENTAL_RATES[name] || Math.round(rt.price * 0.005);
+  openModal(name, rt.type + ' · глубина до ' + rt.depth + ' м', `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px;">
+      <div style="background:var(--accent-pale);padding:14px;border-radius:10px;">
+        <div style="font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:0.4px;font-weight:700;">АРЕНДА</div>
+        <div style="font-size:20px;font-weight:800;margin-top:6px;">${rentalRate.toLocaleString('ru')} ₽<span style="font-size:12px;color:var(--text-muted);font-weight:500;"> / смена</span></div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">от 1 смены, с оператором +15%</div>
+      </div>
+      <div style="background:var(--secondary-pale);padding:14px;border-radius:10px;">
+        <div style="font-size:11px;color:#A87C28;text-transform:uppercase;letter-spacing:0.4px;font-weight:700;">ЛИЗИНГ</div>
+        <div style="font-size:20px;font-weight:800;margin-top:6px;">${(rt.price/1e6).toFixed(1)}<span style="font-size:12px;color:var(--text-muted);font-weight:500;"> млн ₽</span></div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">от 2 до 7 лет, ставка от 6%</div>
+      </div>
+    </div>
+    <div style="font-size:14px;line-height:1.7;">
+      <div style="padding:8px 0;border-bottom:1px solid var(--border);"><strong>Тип бурения:</strong> ${rt.type}</div>
+      <div style="padding:8px 0;border-bottom:1px solid var(--border);"><strong>Глубина:</strong> до ${rt.depth.toLocaleString('ru')} м</div>
+      <div style="padding:8px 0;border-bottom:1px solid var(--border);"><strong>Срок доставки:</strong> 3–7 дней по РФ</div>
+      <div style="padding:8px 0;"><strong>Гарантия:</strong> 24 мес или 5000 моточасов</div>
+    </div>
+  `, `
+    <button class="btn btn-secondary" onclick="closeModal()">Закрыть</button>
+    <button class="btn btn-primary" onclick="closeModal();switchView('calc',document.querySelector('[data-view=calc]'));setCalcTab(document.querySelector('#view-calc .tab.rental'),'rental');">Калькулятор аренды</button>
+    <button class="btn btn-leasing" onclick="closeModal();switchView('calc',document.querySelector('[data-view=calc]'));setCalcTab(document.querySelector('#view-calc .tab.leasing'),'leasing');">Калькулятор лизинга</button>
+  `);
+}
+
+/* ===== CONTRACTS ===== */
+let _contractTab = 'rental';
+function setContractTab(el, t) {
+  document.querySelectorAll('#view-contracts .tab').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+  _contractTab = t;
+  renderContractsList();
+}
+function renderContractsList() {
+  if (_contractTab === 'rental') {
+    document.getElementById('contractsBody').innerHTML = '<table class="table"><thead><tr><th>Договор</th><th>Установка</th><th>Период</th><th>Ставка/смена</th><th>Итого</th><th>Регион</th></tr></thead><tbody>' +
+      RENTAL_CONTRACTS.map(c => `
+        <tr onclick="showToast('${c.id}','${c.model} · ${c.start} → ${c.end}')">
+          <td style="font-weight:700;color:var(--accent);">${c.id}</td>
+          <td>${c.rig} · ${c.model}</td>
+          <td>${c.start} → <span style="${c.risk?'color:var(--error);font-weight:700;':''}">${c.end}${c.risk?' ⚠':''}</span></td>
+          <td style="font-weight:700;">${c.rate.toLocaleString('ru')} ₽</td>
+          <td style="font-weight:700;">${(c.total/1e6).toFixed(2)} млн</td>
+          <td>${c.region}</td>
+        </tr>
+      `).join('') +
+      '</tbody></table>';
+  } else {
+    document.getElementById('contractsBody').innerHTML = '<table class="table"><thead><tr><th>Договор</th><th>Установка</th><th>Сумма</th><th>Срок</th><th>Платежей</th><th>Платёж</th><th>След.</th></tr></thead><tbody>' +
+      LEASING_CONTRACTS.map(c => `
+        <tr onclick="showToast('${c.id}','${c.model} · ${c.paid}/${c.term} платежей')">
+          <td style="font-weight:700;color:#A87C28;">${c.id}</td>
+          <td>${c.rig} · ${c.model}</td>
+          <td style="font-weight:700;">${(c.amount/1e6).toFixed(1)} млн ₽</td>
+          <td>${c.term} мес</td>
+          <td>${c.paid}/${c.term}</td>
+          <td>${c.monthly.toLocaleString('ru')} ₽</td>
+          <td style="color:var(--accent);font-weight:700;">${c.next}</td>
+        </tr>
+      `).join('') +
+      '</tbody></table>';
+  }
+}
+
+/* ===== FINANCE ===== */
+function renderInvoices() {
+  document.getElementById('invoicesBody').innerHTML = INVOICES.map(i => `
+    <tr onclick="showToast('Счёт','${i[0]} · ${i[2]} ₽')">
+      <td style="font-weight:700;color:var(--primary);">${i[0]}</td>
+      <td style="color:var(--text-muted);font-size:12px;">${i[1]}</td>
+      <td style="font-weight:700;">${i[2]} ₽</td>
+      <td>${i[3]}</td>
+      <td><span class="pill ${i[4]==='оплачен'?'success':'warm'}">${i[4]}</span></td>
+    </tr>
+  `).join('');
+}
+function renderLeasingSchedule() {
+  // Ближайшие 4 платежа по всем лизинговым договорам
+  const upcoming = LEASING_CONTRACTS.map(c => ({
+    contract: c.id, model: c.model, amount: c.monthly, next: c.next
+  }));
+  document.getElementById('leasingScheduleBody').innerHTML = upcoming.map((u, i) => `
+    <div class="schedule-row ${i === 0 ? 'next' : ''}" style="grid-template-columns: 100px 1fr 120px;">
+      <div style="font-weight:700;color:#A87C28;font-size:12px;">${u.contract}</div>
+      <div>${u.model}<div style="font-size:11px;color:var(--text-muted);">платёж ${u.next}</div></div>
+      <div style="font-weight:700;text-align:right;">${u.amount.toLocaleString('ru')} ₽</div>
+    </div>
+  `).join('');
+}
+
+/* ===== DOCS ===== */
+const DOCS = [
+  ['Договор LEASE-2026-0142.pdf', 'Договор аренды', 'RIG-042', '01.04.2026'],
+  ['Акт передачи LEASE-2026-0142.pdf', 'Акт', 'RIG-042', '01.04.2026'],
+  ['Договор FIN-2026-0078.pdf', 'Договор лизинга', 'RIG-051', '01.10.2025'],
+  ['График платежей FIN-2026-0078.pdf', 'Приложение', 'RIG-051', '01.10.2025'],
+  ['Страховой полис КАСКО FIN-0078.pdf', 'Страховка', 'RIG-051', '01.10.2025'],
+  ['Паспорт БУ-2500ЭП №042.pdf', 'Паспорт', 'RIG-042', 'паспорт техники'],
+  ['Сертификат лицензии оператора.pdf', 'Лицензия', 'Иванов В.С.', '15.03.2024']
+];
+function renderDocs() {
+  document.getElementById('docsBody').innerHTML = DOCS.map(d => `
+    <tr onclick="showToast('Документ','${d[0]} · открыт')">
+      <td><div style="display:flex;gap:10px;align-items:center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${d[1]==='Договор аренды'?'#F26419':d[1]==='Договор лизинга'?'#D9A03E':'#C73E3E'}" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><strong>${d[0]}</strong></div></td>
+      <td>${d[1]}</td>
+      <td style="color:var(--text-muted);">${d[2]}</td>
+      <td>${d[3]}</td>
+      <td style="text-align:right;"><button class="btn btn-secondary" onclick="event.stopPropagation();showToast('Скачано','${d[0]}')">⬇</button></td>
+    </tr>
+  `).join('');
+}
+
+/* ===== EVENTS ===== */
+function renderEvents() {
+  document.getElementById('eventsFeed').innerHTML = EVENTS.map(e => `
+    <div class="event">
+      <div class="event-ico ${e.kind || ''}">${e.ico}</div>
+      <div><div class="event-text">${e.text}</div><div class="event-time">${e.time}</div></div>
+    </div>
+  `).join('');
+}
+
+/* ===== NOTIFICATIONS ===== */
+function renderNotifications() {
+  document.getElementById('notifList').innerHTML = NOTIFICATIONS.map(n => `
+    <div class="notif-item ${n.unread?'unread':'read'}">
+      <div class="notif-dot"></div>
+      <div><div class="notif-text">${n.html}</div><div class="notif-time">${n.time}</div></div>
+    </div>
+  `).join('');
+  const u = NOTIFICATIONS.filter(n=>n.unread).length;
+  const b = document.getElementById('notifBadge');
+  b.textContent = u;
+  b.style.display = u > 0 ? '' : 'none';
+}
+function toggleNotif(e) { e.stopPropagation(); document.getElementById('notifDropdown').classList.toggle('visible'); }
+function markAllRead() {
+  NOTIFICATIONS.forEach(n => n.unread = false);
+  renderNotifications();
+  showToast('Уведомления','Все отмечены как прочитанные');
+}
+document.addEventListener('click', function(e) {
+  const w = document.querySelector('.notif-wrap');
+  if (w && !w.contains(e.target)) document.getElementById('notifDropdown').classList.remove('visible');
+});
+
+/* ===== INIT ===== */
+renderDashRigs();
+renderRigs();
+renderCatalog();
+renderContractsList();
+renderInvoices();
+renderLeasingSchedule();
+renderDocs();
+renderEvents();
+renderNotifications();
+recalcRental();
+setTimeout(() => showToast('Доброе утро','8 установок на скважинах · ближайший платёж 01.06'), 700);
+</script>
+
+</body>
+</html>
