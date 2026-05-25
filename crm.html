@@ -67,7 +67,7 @@
 
   /* Header */
   .header {
-    background: white; padding: 14px 28px;
+    background: var(--surface); padding: 14px 28px;
     border-bottom: 1px solid var(--border);
     display: flex; align-items: center; justify-content: space-between;
     position: sticky; top: 0; z-index: 50;
@@ -84,10 +84,10 @@
     font-size: 13px; font-family: inherit;
     cursor: pointer; min-width: 240px;
   }
-  .cmdk-trigger:hover { border-color: var(--primary-light); background: white; }
+  .cmdk-trigger:hover { border-color: var(--primary-light); background: var(--surface); }
   .cmdk-trigger kbd {
     font-family: var(--font-mono);
-    background: white; border: 1px solid var(--border);
+    background: var(--surface); border: 1px solid var(--border);
     border-radius: 4px; padding: 1px 6px;
     font-size: 11px; color: var(--text);
     margin-left: auto;
@@ -115,7 +115,7 @@
     display: flex; align-items: center; justify-content: center;
     cursor: pointer; position: relative;
   }
-  .icon-btn:hover { background: white; border-color: var(--primary-light); }
+  .icon-btn:hover { background: var(--surface); border-color: var(--primary-light); }
   .badge-count {
     position: absolute; top: -4px; right: -4px;
     background: var(--error); color: white;
@@ -147,7 +147,7 @@
     gap: 14px; margin-bottom: 24px;
   }
   .kpi {
-    background: white; border-radius: 12px;
+    background: var(--surface); border-radius: 12px;
     padding: 16px;
     border: 1px solid var(--border);
     box-shadow: var(--shadow-sm);
@@ -180,7 +180,7 @@
 
   /* Cards */
   .card {
-    background: white; border-radius: 12px;
+    background: var(--surface); border-radius: 12px;
     border: 1px solid var(--border);
     padding: 20px; box-shadow: var(--shadow-sm);
   }
@@ -322,7 +322,7 @@
     margin-bottom: 24px;
   }
   .insight {
-    background: white; border-radius: 12px;
+    background: var(--surface); border-radius: 12px;
     padding: 16px;
     border: 1px solid var(--border);
     border-left: 4px solid var(--text-muted);
@@ -371,7 +371,7 @@
   }
   .modal-overlay.visible { display: flex; }
   .modal {
-    background: white;
+    background: var(--surface);
     border-radius: 14px;
     width: 640px; max-width: calc(100vw - 40px);
     max-height: 86vh;
@@ -420,7 +420,7 @@
   }
   .cmdk-overlay.visible { display: flex; }
   .cmdk-box {
-    background: white;
+    background: var(--surface);
     border-radius: 14px;
     width: 640px; max-width: calc(100vw - 32px);
     max-height: 70vh;
@@ -459,7 +459,7 @@
   .notif-dropdown {
     position: absolute; top: calc(100% + 8px); right: 0;
     width: 380px;
-    background: white;
+    background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 12px;
     box-shadow: 0 16px 32px rgba(14,22,32,0.18);
@@ -499,7 +499,7 @@
 
   /* Stubs */
   .stub {
-    background: white;
+    background: var(--surface);
     border: 1px dashed var(--border-strong);
     border-radius: var(--r-lg);
     padding: 60px;

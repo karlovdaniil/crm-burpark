@@ -10,7 +10,7 @@
   .app { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; }
 
   .sidebar {
-    background: white;
+    background: var(--surface);
     border-right: 1px solid var(--border);
     padding: 24px 0;
     position: sticky; top: 0; height: 100vh;
@@ -49,7 +49,7 @@
   .nav-divider { margin: 12px 22px; border-top: 1px solid var(--border); }
 
   .header {
-    background: white;
+    background: var(--surface);
     padding: 14px 28px;
     border-bottom: 1px solid var(--border);
     display: flex; align-items: center; justify-content: space-between;
@@ -95,7 +95,7 @@
   .btn-primary:hover { filter: brightness(1.05); }
   .btn-leasing { background: var(--secondary); color: white; }
   .btn-secondary { background: var(--bg); border: 1px solid var(--border); color: var(--text); }
-  .btn-secondary:hover { background: white; }
+  .btn-secondary:hover { background: var(--surface); }
 
   .content { padding: 24px 28px 80px; }
   .view { display: none; }
@@ -113,7 +113,7 @@
   }
   @media (max-width: 1100px) { .widgets { grid-template-columns: repeat(2, 1fr); } }
   .widget {
-    background: white;
+    background: var(--surface);
     border-radius: 12px;
     padding: 16px;
     border: 1px solid var(--border);
@@ -136,7 +136,7 @@
   .widget-meta { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
 
   .card {
-    background: white;
+    background: var(--surface);
     border-radius: 12px;
     border: 1px solid var(--border);
     padding: 20px;
@@ -148,7 +148,7 @@
 
   /* Rig card */
   .rig-card {
-    background: white;
+    background: var(--surface);
     border-radius: 12px;
     border: 1px solid var(--border);
     padding: 18px;
@@ -218,7 +218,7 @@
     border-radius: 9px;
     font-size: 14px;
     font-family: inherit;
-    background: white;
+    background: var(--surface);
   }
   .form-input:focus, .form-select:focus, .form-textarea:focus {
     outline: none;
@@ -309,7 +309,7 @@
   }
   .modal-overlay.visible { display: flex; }
   .modal {
-    background: white;
+    background: var(--surface);
     border-radius: 14px;
     width: 640px; max-width: calc(100vw - 40px);
     max-height: 86vh;
@@ -339,7 +339,7 @@
   .notif-dropdown {
     position: absolute; top: calc(100% + 8px); right: 0;
     width: 380px;
-    background: white;
+    background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 12px;
     box-shadow: 0 16px 32px rgba(14,22,32,0.18);
@@ -575,7 +575,7 @@
                 <div class="calc-meta-row">Выезд бригады<strong id="rDelivery">в течение 5 дней</strong></div>
                 <div class="calc-meta-row">Топливо<strong>оплачивает клиент</strong></div>
               </div>
-              <button class="btn btn-secondary" style="margin-top:18px;width:100%;justify-content:center;background:white;color:var(--accent);" onclick="createReqFromCalc('rental')">Подать заявку на аренду →</button>
+              <button class="btn btn-secondary" style="margin-top:18px;width:100%;justify-content:center;background: var(--surface);color:var(--accent);" onclick="createReqFromCalc('rental')">Подать заявку на аренду →</button>
             </div>
             <div style="background:var(--bg);border-radius:10px;padding:14px;margin-top:14px;font-size:12px;color:var(--text-muted);line-height:1.6;">
               <strong style="color:var(--text);">В стоимость входит:</strong><br>
@@ -634,7 +634,7 @@
                 <div class="calc-meta-row">Сумма выплат<strong id="lTotal">—</strong></div>
                 <div class="calc-meta-row">Удорожание<strong id="lMarkup">—</strong></div>
               </div>
-              <button class="btn btn-secondary" style="margin-top:18px;width:100%;justify-content:center;background:white;color:#A87C28;" onclick="createReqFromCalc('leasing')">Подать заявку на лизинг →</button>
+              <button class="btn btn-secondary" style="margin-top:18px;width:100%;justify-content:center;background: var(--surface);color:#A87C28;" onclick="createReqFromCalc('leasing')">Подать заявку на лизинг →</button>
             </div>
             <div style="background:var(--bg);border-radius:10px;padding:14px;margin-top:14px;font-size:12px;color:var(--text-muted);line-height:1.6;">
               <strong style="color:var(--text);">Что включено в лизинг:</strong><br>
