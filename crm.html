@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1440">
+<title>БурПарк CRM — Менеджер парка</title>
+<link rel="stylesheet" href="assets/css/tokens.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="assets/js/russia-map.js"></script>
+<style>
+  body { font-size: 14px; color: var(--text); background: var(--bg); }
+  .app { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; }
+
+  /* Sidebar */
+  .sidebar {
+    background: linear-gradient(180deg, #15212F 0%, #1F2A38 100%);
+    color: white; padding: 24px 0;
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  }
+  .logo {
+    padding: 0 22px 22px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    display: flex; align-items: center; gap: 10px;
+    font-size: 17px; font-weight: 700;
+  }
+  .logo-mark {
+    width: 32px; height: 32px; background: var(--accent);
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 13px;
+  }
+  .nav-group {
+    padding: 12px 14px 0;
+    font-size: 10px; color: rgba(255,255,255,0.45);
+    text-transform: uppercase; letter-spacing: 0.6px;
+    font-weight: 700; margin-top: 10px;
+  }
+  .nav { padding: 6px 0; }
+  .nav-item {
+    padding: 10px 22px;
+    color: rgba(255,255,255,0.78);
+    cursor: pointer;
+    display: flex; align-items: center; gap: 12px;
+    font-size: 14px;
+    border-left: 3px solid transparent;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.05); color: white; }
+  .nav-item.active {
+    background: rgba(255,255,255,0.08); color: white;
+    border-left-color: var(--accent);
+  }
+  .nav-icon { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.9; }
+  .nav-badge {
+    margin-left: auto;
+    background: var(--accent); color: white;
+    font-size: 10px; font-weight: 800;
+    padding: 2px 7px; border-radius: var(--r-pill);
+  }
+  .sidebar-foot {
+    margin-top: auto;
+    padding: 14px 22px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    font-size: 11px; color: rgba(255,255,255,0.5);
+  }
+
+  /* Header */
+  .header {
+    background: white; padding: 14px 28px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 50;
+  }
+  .header-title { font-size: 19px; font-weight: 700; }
+  .header-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .header-controls { display: flex; align-items: center; gap: 12px; }
+
+  .cmdk-trigger {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--bg); border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 8px 12px; border-radius: var(--r-md);
+    font-size: 13px; font-family: inherit;
+    cursor: pointer; min-width: 240px;
+  }
+  .cmdk-trigger:hover { border-color: var(--primary-light); background: white; }
+  .cmdk-trigger kbd {
+    font-family: var(--font-mono);
+    background: white; border: 1px solid var(--border);
+    border-radius: 4px; padding: 1px 6px;
+    font-size: 11px; color: var(--text);
+    margin-left: auto;
+  }
+
+  .segment {
+    display: flex; background: var(--bg);
+    border-radius: 8px; padding: 3px;
+    border: 1px solid var(--border);
+  }
+  .segment button {
+    background: transparent; border: none;
+    padding: 6px 12px; border-radius: 6px;
+    cursor: pointer; font-size: 13px;
+    color: var(--text-muted); font-weight: 500;
+    font-family: inherit;
+  }
+  .segment button.active { background: var(--primary); color: white; }
+  .segment.mode button.active.rental  { background: var(--accent); }
+  .segment.mode button.active.leasing { background: var(--secondary); color: white; }
+
+  .icon-btn {
+    width: 38px; height: 38px; border-radius: 9px;
+    background: var(--bg); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; position: relative;
+  }
+  .icon-btn:hover { background: white; border-color: var(--primary-light); }
+  .badge-count {
+    position: absolute; top: -4px; right: -4px;
+    background: var(--error); color: white;
+    font-size: 10px; font-weight: 800;
+    border-radius: 10px; min-width: 17px; height: 17px;
+    padding: 0 4px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px;
+  }
+
+  /* Content */
+  .content { padding: 24px 28px 80px; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .section { margin-bottom: 28px; }
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .section-title { font-size: 16px; font-weight: 700; }
+  .section-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  /* KPI */
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(6, 1fr);
+    gap: 14px; margin-bottom: 24px;
+  }
+  .kpi {
+    background: white; border-radius: 12px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    cursor: pointer; position: relative;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .kpi:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .kpi-label {
+    font-size: 11px; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  .kpi-value { font-size: 26px; font-weight: 800; line-height: 1.1; }
+  .kpi-unit { font-size: 14px; font-weight: 500; color: var(--text-muted); margin-left: 4px; }
+  .kpi-delta { margin-top: 6px; font-size: 12px; }
+  .kpi-delta.up { color: var(--success); }
+  .kpi-delta.down { color: var(--error); }
+  .kpi-delta.warn { color: var(--warning); }
+  .kpi-icon-bg {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: var(--primary-pale); color: var(--primary);
+    display: flex; align-items: center; justify-content: center;
+    position: absolute; top: 14px; right: 14px;
+  }
+  .kpi-icon-bg.accent { background: var(--accent-pale); color: var(--accent); }
+  .kpi-icon-bg.gold   { background: var(--secondary-pale); color: #A87C28; }
+  .kpi-icon-bg.warn   { background: var(--warning-pale); color: var(--warning); }
+  .kpi-icon-bg.err    { background: var(--error-pale); color: var(--error); }
+
+  /* Cards */
+  .card {
+    background: white; border-radius: 12px;
+    border: 1px solid var(--border);
+    padding: 20px; box-shadow: var(--shadow-sm);
+  }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .card-title { font-size: 15px; font-weight: 700; }
+  .grid-2 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 24px; }
+
+  /* Map */
+  .map-card { padding: 0; overflow: hidden; }
+  .map-toolbar {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .map-filters { display: flex; gap: 8px; }
+  .map-filter {
+    background: var(--bg); border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: var(--r-pill);
+    font-size: 12px; cursor: pointer;
+    color: var(--text-muted); font-weight: 500;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .map-filter:hover { color: var(--text); }
+  .map-filter.active { background: var(--primary); color: white; border-color: var(--primary); }
+  .map-box {
+    position: relative; height: 420px;
+    background: linear-gradient(180deg, #F4F7FB 0%, #ECF0F6 100%);
+    overflow: hidden;
+  }
+  .map-svg-wrap { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .map-region { stroke: white; stroke-width: 0.5; }
+  .map-region.hot1 { fill: #E8E3DC; }
+  .map-region.hot2 { fill: #E0CDB7; }
+  .map-region.hot3 { fill: #D4B188; }
+  .map-region.hot4 { fill: #C68B4F; }
+  .map-region.hot0, .map-region { fill: #E2E7EE; }
+  .map-region.hot1, .map-region.hot2, .map-region.hot3, .map-region.hot4 { }
+  .map-city-dot { fill: var(--primary); stroke: white; stroke-width: 1.5; }
+  .map-city-label {
+    fill: var(--text); font-size: 11px; font-weight: 700;
+    font-family: var(--font);
+    paint-order: stroke; stroke: white; stroke-width: 3; stroke-linejoin: round;
+  }
+  .map-rig-svg { cursor: pointer; transition: r 0.2s; }
+  .map-rig-svg.rental  { fill: var(--accent); }
+  .map-rig-svg.leasing { fill: var(--secondary); }
+  .map-rig-svg.base    { fill: var(--text-muted); }
+  .map-rig-svg:hover   { stroke: rgba(242,100,25,0.6); stroke-width: 4; }
+  .map-rig-glow { pointer-events: none; opacity: 0.25; }
+  .map-tooltip {
+    position: absolute;
+    background: rgba(15, 23, 42, 0.95);
+    color: white;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 12px;
+    pointer-events: none;
+    z-index: 20;
+    transform: translate(-50%, -120%);
+    white-space: nowrap;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: none;
+  }
+  .map-tooltip.visible { display: block; }
+  .map-tooltip strong { color: #FF9B5C; }
+  .map-tooltip-line { display: flex; gap: 8px; margin-top: 3px; }
+  .map-tooltip-line span:first-child { color: rgba(255,255,255,0.6); }
+  .map-legend {
+    position: absolute; bottom: 12px; left: 12px;
+    background: rgba(255,255,255,0.95);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px; font-size: 11px;
+  }
+  .map-legend-row { display: flex; align-items: center; gap: 6px; padding: 2px 0; }
+  .map-legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* Tables */
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .table th, .table td {
+    padding: 11px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .table th {
+    font-size: 11px; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.5px;
+    font-weight: 700;
+    cursor: pointer; user-select: none;
+  }
+  .table th.sortable:hover { color: var(--primary); }
+  .table th.sortable.asc::after  { content: ' ↑'; color: var(--accent); }
+  .table th.sortable.desc::after { content: ' ↓'; color: var(--accent); }
+  .table tr { cursor: pointer; transition: background 0.12s; }
+  .table tbody tr:hover { background: var(--bg); }
+
+  .pill {
+    display: inline-flex; padding: 3px 9px;
+    border-radius: var(--r-pill);
+    font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.3px;
+  }
+  .pill.success { background: var(--success-pale); color: var(--success); }
+  .pill.warm    { background: var(--accent-pale);  color: var(--accent); }
+  .pill.gold    { background: var(--secondary-pale); color: #A87C28; }
+  .pill.error   { background: var(--error-pale);   color: var(--error); }
+  .pill.info    { background: var(--info-pale);    color: var(--info); }
+  .pill.muted   { background: rgba(107,119,138,0.12); color: var(--text-muted); }
+
+  /* Tabs */
+  .tabs {
+    display: flex; gap: 4px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .tab {
+    padding: 10px 16px;
+    cursor: pointer; font-size: 13px; font-weight: 600;
+    color: var(--text-muted);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.15s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab.active.leasing { color: var(--secondary); border-bottom-color: var(--secondary); }
+
+  /* Insights */
+  .insights-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .insight {
+    background: white; border-radius: 12px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--text-muted);
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .insight:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .insight.critical { border-left-color: var(--error); background: linear-gradient(180deg, rgba(199,62,62,0.04) 0%, white 50%); }
+  .insight.warning  { border-left-color: var(--accent); background: linear-gradient(180deg, rgba(242,100,25,0.05) 0%, white 50%); }
+  .insight.positive { border-left-color: var(--success); background: linear-gradient(180deg, rgba(46,155,125,0.05) 0%, white 50%); }
+  .insight-tag {
+    display: inline-block;
+    font-size: 10px; font-weight: 800;
+    padding: 3px 8px; border-radius: var(--r-pill);
+    text-transform: uppercase; letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+  .insight.critical .insight-tag { background: var(--error-pale); color: var(--error); }
+  .insight.warning  .insight-tag { background: var(--accent-pale); color: var(--accent); }
+  .insight.positive .insight-tag { background: var(--success-pale); color: var(--success); }
+  .insight-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; line-height: 1.35; }
+  .insight-text { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+  /* Scoring */
+  .score-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    font-weight: 800; font-size: 13px;
+    color: white;
+  }
+  .score-A { background: #2E9B7D; }
+  .score-B { background: #6FB85A; }
+  .score-C { background: #E8A33D; }
+  .score-D { background: #C73E3E; }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(14, 22, 32, 0.6);
+    z-index: 100;
+    display: none;
+    align-items: center; justify-content: center;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+  .modal-overlay.visible { display: flex; }
+  .modal {
+    background: white;
+    border-radius: 14px;
+    width: 640px; max-width: calc(100vw - 40px);
+    max-height: 86vh;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.3);
+    overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .modal-header {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-start; justify-content: space-between;
+  }
+  .modal-close {
+    background: var(--bg); border: none;
+    width: 32px; height: 32px; border-radius: 8px;
+    cursor: pointer; font-size: 18px; color: var(--text-muted);
+  }
+  .modal-body { padding: 22px; overflow-y: auto; }
+  .modal-actions {
+    padding: 14px 22px;
+    border-top: 1px solid var(--border);
+    display: flex; gap: 10px; justify-content: flex-end;
+  }
+  .btn {
+    border: none;
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-size: 13px; font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { filter: brightness(1.05); }
+  .btn-secondary { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+
+  /* Cmd+K */
+  .cmdk-overlay {
+    position: fixed; inset: 0;
+    background: rgba(14,22,32,0.55);
+    z-index: 200;
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 12vh;
+    backdrop-filter: blur(4px);
+  }
+  .cmdk-overlay.visible { display: flex; }
+  .cmdk-box {
+    background: white;
+    border-radius: 14px;
+    width: 640px; max-width: calc(100vw - 32px);
+    max-height: 70vh;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.3);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .cmdk-input-wrap { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+  .cmdk-input { flex: 1; border: none; outline: none; font-size: 15px; font-family: inherit; }
+  .cmdk-hint { font-size: 11px; color: var(--text-muted); }
+  .cmdk-results { overflow-y: auto; padding: 8px 0; }
+  .cmdk-empty { padding: 24px; text-align: center; color: var(--text-muted); font-size: 13px; }
+  .cmdk-group-title {
+    padding: 10px 18px 4px;
+    font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.6px;
+    color: var(--text-muted);
+  }
+  .cmdk-item {
+    padding: 9px 18px; cursor: pointer;
+    display: flex; align-items: center; gap: 12px;
+    font-size: 14px;
+  }
+  .cmdk-item:hover, .cmdk-item.selected { background: var(--primary-pale); }
+  .cmdk-item-icon {
+    width: 26px; height: 26px; border-radius: 6px;
+    background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: 12px;
+  }
+  .cmdk-item-title { font-weight: 600; }
+  .cmdk-item-sub   { font-size: 12px; color: var(--text-muted); }
+
+  /* Notifications */
+  .notif-wrap { position: relative; }
+  .notif-dropdown {
+    position: absolute; top: calc(100% + 8px); right: 0;
+    width: 380px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 16px 32px rgba(14,22,32,0.18);
+    display: none;
+    z-index: 60;
+    overflow: hidden;
+  }
+  .notif-dropdown.visible { display: block; }
+  .notif-header { display: flex; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+  .notif-mark { background: transparent; border: none; color: var(--accent); font-size: 12px; font-weight: 600; cursor: pointer; }
+  .notif-list { max-height: 380px; overflow-y: auto; }
+  .notif-item { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; gap: 10px; cursor: pointer; }
+  .notif-item:last-child { border-bottom: none; }
+  .notif-item:hover { background: var(--bg); }
+  .notif-item.unread { background: rgba(242,100,25,0.04); }
+  .notif-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-top: 5px; flex-shrink: 0; }
+  .notif-item.read .notif-dot { background: var(--border-strong); }
+  .notif-text { font-size: 13px; line-height: 1.4; }
+  .notif-time { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--primary); color: white;
+    padding: 14px 18px;
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(14,22,32,0.32);
+    font-size: 14px;
+    transform: translateY(150%);
+    transition: transform 0.3s ease;
+    z-index: 300;
+    max-width: 380px;
+  }
+  .toast.visible { transform: translateY(0); }
+  .toast-title { font-weight: 700; margin-bottom: 2px; }
+  .toast-body { font-size: 12px; opacity: 0.85; }
+
+  /* Stubs */
+  .stub {
+    background: white;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--r-lg);
+    padding: 60px;
+    text-align: center;
+    color: var(--text-muted);
+  }
+  .stub-ico { font-size: 32px; margin-bottom: 12px; }
+  .stub h3 { color: var(--text); font-weight: 700; margin: 0 0 8px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">БП</div>
+      <div>БурПарк<br><span style="font-size:11px;font-weight:400;opacity:0.6;">Менеджер парка</span></div>
+    </div>
+
+    <div class="nav-group">Операции</div>
+    <nav class="nav">
+      <div class="nav-item active" data-view="dashboard" onclick="switchView('dashboard', this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+        Дашборд
+      </div>
+      <div class="nav-item" data-view="map" onclick="switchView('map', this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 1 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        Карта парка
+      </div>
+      <div class="nav-item" data-view="fleet" onclick="switchView('fleet', this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l18 18"/><circle cx="12" cy="12" r="9"/></svg>
+        Парк · 200
+      </div>
+      <div class="nav-item" data-view="contracts" onclick="switchView('contracts', this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Договоры
+      </div>
+      <div class="nav-item" data-view="requests" onclick="switchView('requests', this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Заявки
+        <span class="nav-badge">6</span>
+      </div>
+    </nav>
+
+    <div class="nav-group">Клиенты и сервис</div>
+    <nav class="nav">
+      <div class="nav-item" data-view="clients" onclick="switchView('clients', this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Клиенты + скоринг
+      </div>
+      <div class="nav-item" data-view="service" onclick="switchView('service', this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        Сервис и ТО
+      </div>
+    </nav>
+
+    <div class="nav-group">Финансы</div>
+    <nav class="nav">
+      <div class="nav-item" data-view="finance" onclick="switchView('finance', this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        Финансы
+      </div>
+      <div class="nav-item" data-view="reports" onclick="switchView('reports', this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6"  y1="20" x2="6"  y2="14"/></svg>
+        Отчёты
+      </div>
+      <div class="nav-item" data-view="settings" onclick="switchView('settings', this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/></svg>
+        Настройки
+      </div>
+    </nav>
+
+    <div class="sidebar-foot">
+      <a href="index.html" style="color:inherit;text-decoration:none;">← К лендингу</a>
+    </div>
+  </aside>
+
+  <main>
+    <div class="header">
+      <div>
+        <div class="header-title" id="hdrTitle">Дашборд</div>
+        <div class="header-sub" id="hdrSub">Понедельник, 25 мая 2026 · Захаров В.К. (директор парка)</div>
+      </div>
+      <div class="header-controls">
+        <button class="cmdk-trigger" onclick="openSearch()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>Поиск</span>
+          <kbd>⌘K</kbd>
+        </button>
+        <div class="segment mode" id="modeSeg">
+          <button class="active" data-mode="all" onclick="setMode(this,'all')">Все</button>
+          <button class="rental"  data-mode="rental"  onclick="setMode(this,'rental')">Аренда</button>
+          <button class="leasing" data-mode="leasing" onclick="setMode(this,'leasing')">Лизинг</button>
+        </div>
+        <div class="notif-wrap">
+          <div class="icon-btn" onclick="toggleNotifications(event)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="badge-count" id="notifBadge">5</span>
+          </div>
+          <div class="notif-dropdown" id="notifDropdown">
+            <div class="notif-header"><strong>Уведомления</strong><button class="notif-mark" onclick="markAllRead()">Прочитать все</button></div>
+            <div class="notif-list" id="notifList"></div>
+          </div>
+        </div>
+        <div class="avatar">ВЗ</div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- =========== DASHBOARD =========== -->
+      <div class="view active" id="view-dashboard">
+
+        <!-- AI Insights -->
+        <section class="section">
+          <div class="section-header">
+            <div>
+              <div class="section-title" style="display:flex;align-items:center;gap:10px;">
+                <span style="display:inline-flex;width:26px;height:26px;background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:7px;align-items:center;justify-content:center;color:white;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l2.4 7.4H22l-6 4.4 2.3 7.2L12 16.6 5.7 21l2.3-7.2-6-4.4h7.6z"/></svg>
+                </span>
+                Что требует внимания
+              </div>
+              <div class="section-sub">Подбор системы: простой, просрочки, спрос, скоринг</div>
+            </div>
+          </div>
+          <div class="insights-grid" id="insightsGrid"></div>
+        </section>
+
+        <!-- KPI -->
+        <section class="section">
+          <div class="kpi-grid">
+            <div class="kpi" onclick="switchView('contracts', document.querySelector('[data-view=contracts]'))">
+              <div class="kpi-icon-bg accent">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>
+              </div>
+              <div class="kpi-label">В аренде сейчас</div>
+              <div class="kpi-value">87<span class="kpi-unit">ед.</span></div>
+              <div class="kpi-delta up">▲ 4 за неделю</div>
+            </div>
+            <div class="kpi" onclick="switchView('contracts', document.querySelector('[data-view=contracts]'))">
+              <div class="kpi-icon-bg gold">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg>
+              </div>
+              <div class="kpi-label">В лизинге</div>
+              <div class="kpi-value">42<span class="kpi-unit">дог.</span></div>
+              <div class="kpi-delta up">+2 за месяц</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-icon-bg">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
+              <div class="kpi-label">КИП парка</div>
+              <div class="kpi-value">78<span class="kpi-unit">%</span></div>
+              <div class="kpi-delta up">▲ 3пп к апрелю</div>
+            </div>
+            <div class="kpi" onclick="switchView('fleet', document.querySelector('[data-view=fleet]'))">
+              <div class="kpi-icon-bg">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+              </div>
+              <div class="kpi-label">Свободно</div>
+              <div class="kpi-value">29<span class="kpi-unit">ед.</span></div>
+              <div class="kpi-delta">из 200 парка</div>
+            </div>
+            <div class="kpi" onclick="switchView('requests', document.querySelector('[data-view=requests]'))">
+              <div class="kpi-icon-bg warn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              </div>
+              <div class="kpi-label">Заявок ждут</div>
+              <div class="kpi-value" style="color:var(--accent);">6<span class="kpi-unit">шт.</span></div>
+              <div class="kpi-delta warn">2 на скоринге</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-icon-bg err">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/></svg>
+              </div>
+              <div class="kpi-label">Просроч. дебиторка</div>
+              <div class="kpi-value" style="color:var(--error);">3.8<span class="kpi-unit">млн ₽</span></div>
+              <div class="kpi-delta down">3 клиента</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Map + Sidebar (Top clients) -->
+        <section class="section">
+          <div class="grid-2">
+            <div class="card map-card">
+              <div class="map-toolbar">
+                <div>
+                  <div class="card-title">Карта парка</div>
+                  <div class="section-sub">Установки на скважинах · базы хранения · свободные единицы</div>
+                </div>
+                <div class="map-filters" id="mapFilters">
+                  <button class="map-filter active" data-f="all" onclick="setMapFilter(this,'all')">Все</button>
+                  <button class="map-filter" data-f="rental"  onclick="setMapFilter(this,'rental')">В аренде</button>
+                  <button class="map-filter" data-f="leasing" onclick="setMapFilter(this,'leasing')">В лизинге</button>
+                  <button class="map-filter" data-f="base"    onclick="setMapFilter(this,'base')">Базы</button>
+                </div>
+              </div>
+              <div class="map-box" id="mapBox">
+                <svg class="map-svg-wrap" viewBox="0 0 1200 580" preserveAspectRatio="xMidYMid meet" id="mapSvg">
+                  <g id="mapRegions"></g>
+                  <g id="mapCities"></g>
+                  <g id="mapRigs"></g>
+                </svg>
+                <div class="map-tooltip" id="mapTooltip"></div>
+                <div class="map-legend">
+                  <div class="map-legend-row"><div class="map-legend-dot" style="background:var(--accent);"></div>В аренде</div>
+                  <div class="map-legend-row"><div class="map-legend-dot" style="background:var(--secondary);"></div>В лизинге</div>
+                  <div class="map-legend-row"><div class="map-legend-dot" style="background:var(--text-muted);"></div>База</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><div class="card-title">Топ клиентов по выручке</div></div>
+              <div id="topClientsList"></div>
+              <div style="margin-top:18px;padding-top:18px;border-top:1px solid var(--border);">
+                <div style="font-size:13px;font-weight:700;margin-bottom:10px;">Спрос по типам установок</div>
+                <div id="demandByType"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Contracts split -->
+        <section class="section">
+          <div class="section-header">
+            <div>
+              <div class="section-title">Раздельные пайплайны: аренда и лизинг</div>
+              <div class="section-sub">Активные договоры обоих типов · клик для деталей</div>
+            </div>
+            <button class="btn btn-secondary" onclick="switchView('contracts', document.querySelector('[data-view=contracts]'))">Все договоры →</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div class="card" style="border-top:3px solid var(--accent);">
+              <div style="display:flex;justify-content:space-between;margin-bottom:14px;">
+                <div>
+                  <div style="font-size:14px;font-weight:700;color:var(--accent);">АРЕНДА</div>
+                  <div style="font-size:11px;color:var(--text-muted);">87 договоров · оборот 18.4 млн ₽/мес</div>
+                </div>
+                <span class="pill warm">3 завершаются &lt; 7 дн</span>
+              </div>
+              <table class="table" style="font-size:12px;">
+                <thead><tr><th>Договор</th><th>Клиент</th><th>Установка</th><th>До</th></tr></thead>
+                <tbody id="rentalTopBody"></tbody>
+              </table>
+            </div>
+            <div class="card" style="border-top:3px solid var(--secondary);">
+              <div style="display:flex;justify-content:space-between;margin-bottom:14px;">
+                <div>
+                  <div style="font-size:14px;font-weight:700;color:#A87C28;">ЛИЗИНГ</div>
+                  <div style="font-size:11px;color:var(--text-muted);">42 договора · портфель 924 млн ₽</div>
+                </div>
+                <span class="pill error">2 просрочки</span>
+              </div>
+              <table class="table" style="font-size:12px;">
+                <thead><tr><th>Договор</th><th>Клиент</th><th>Установка</th><th>Платёж</th></tr></thead>
+                <tbody id="leasingTopBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- =========== MAP =========== -->
+      <div class="view" id="view-map">
+        <div class="card map-card" style="height:calc(100vh - 180px);">
+          <div class="map-toolbar">
+            <div>
+              <div class="card-title">Все установки на карте</div>
+              <div class="section-sub">Полноэкранный режим · 200 единиц</div>
+            </div>
+            <div class="map-filters">
+              <button class="map-filter active" data-f="all" onclick="setMapFilter(this,'all')">Все</button>
+              <button class="map-filter" data-f="rental"  onclick="setMapFilter(this,'rental')">Аренда</button>
+              <button class="map-filter" data-f="leasing" onclick="setMapFilter(this,'leasing')">Лизинг</button>
+              <button class="map-filter" data-f="base"    onclick="setMapFilter(this,'base')">Базы</button>
+            </div>
+          </div>
+          <div class="map-box" id="mapBoxFull" style="height:calc(100% - 60px);">
+            <svg class="map-svg-wrap" viewBox="0 0 1200 580" preserveAspectRatio="xMidYMid meet" id="mapSvgFull">
+              <g id="mapRegionsFull"></g>
+              <g id="mapCitiesFull"></g>
+              <g id="mapRigsFull"></g>
+            </svg>
+            <div class="map-tooltip" id="mapTooltipFull"></div>
+            <div class="map-legend">
+              <div class="map-legend-row"><div class="map-legend-dot" style="background:var(--accent);"></div>В аренде</div>
+              <div class="map-legend-row"><div class="map-legend-dot" style="background:var(--secondary);"></div>В лизинге</div>
+              <div class="map-legend-row"><div class="map-legend-dot" style="background:var(--text-muted);"></div>База</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========== FLEET =========== -->
+      <div class="view" id="view-fleet">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Парк · 200 установок</div>
+              <div class="section-sub">Фильтрация по типу и статусу · сортировка по любой колонке</div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <select class="btn btn-secondary" id="fleetTypeFilter" onchange="renderFleet()" style="padding:8px 12px;">
+                <option value="all">Все типы</option>
+                <option>УРБ-2А-2</option>
+                <option>УРБ-4Т</option>
+                <option>МБУ-150</option>
+                <option>ЗИФ-650М</option>
+                <option>СБА-500</option>
+                <option>БУ-2500ЭП</option>
+                <option>БУ-3000ЭУК</option>
+                <option>Atlas Copco T-35</option>
+                <option>Sandvik DR461</option>
+              </select>
+              <select class="btn btn-secondary" id="fleetStatusFilter" onchange="renderFleet()" style="padding:8px 12px;">
+                <option value="all">Все статусы</option>
+                <option value="rental">В аренде</option>
+                <option value="leasing">В лизинге</option>
+                <option value="base">На базе</option>
+                <option value="service">В сервисе</option>
+              </select>
+              <button class="btn btn-primary" onclick="exportFleetCSV()">⬇ Экспорт CSV</button>
+            </div>
+          </div>
+          <table class="table" id="fleetTable">
+            <thead>
+              <tr>
+                <th class="sortable" data-sort="id">ID</th>
+                <th class="sortable" data-sort="model">Модель</th>
+                <th class="sortable" data-sort="type">Тип</th>
+                <th class="sortable" data-sort="depth">Глубина, м</th>
+                <th class="sortable" data-sort="region">Регион</th>
+                <th class="sortable" data-sort="hours">Моточасы</th>
+                <th>Статус</th>
+                <th>Клиент</th>
+              </tr>
+            </thead>
+            <tbody id="fleetBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- =========== CONTRACTS =========== -->
+      <div class="view" id="view-contracts">
+        <div class="tabs">
+          <div class="tab active" data-tab="rental" onclick="setContractTab(this,'rental')">Аренда · 87</div>
+          <div class="tab leasing" data-tab="leasing" onclick="setContractTab(this,'leasing')">Лизинг · 42</div>
+        </div>
+        <div class="card">
+          <table class="table" id="contractsTable">
+            <thead id="contractsHead"></thead>
+            <tbody id="contractsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- =========== REQUESTS =========== -->
+      <div class="view" id="view-requests">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Заявки от клиентов</div>
+              <div class="section-sub">6 входящих · из них 2 на лизинг ждут скоринг</div>
+            </div>
+          </div>
+          <div id="requestsList"></div>
+        </div>
+      </div>
+
+      <!-- =========== CLIENTS =========== -->
+      <div class="view" id="view-clients">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Клиенты с кредитным скорингом</div>
+              <div class="section-sub">Цветовой индикатор A/B/C/D · клик для деталей</div>
+            </div>
+          </div>
+          <table class="table">
+            <thead>
+              <tr><th>Компания</th><th>Тип</th><th>Активных дог.</th><th style="text-align:right;">Выручка, ₽</th><th>Менеджер</th><th>Скоринг</th><th>NPS</th></tr>
+            </thead>
+            <tbody id="clientsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- =========== SERVICE =========== -->
+      <div class="view" id="view-service">
+        <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr);">
+          <div class="kpi"><div class="kpi-label">В сервисе сейчас</div><div class="kpi-value">9<span class="kpi-unit">ед.</span></div></div>
+          <div class="kpi"><div class="kpi-label">Ср. срок ТО</div><div class="kpi-value">4.2<span class="kpi-unit">дня</span></div></div>
+          <div class="kpi"><div class="kpi-label">Ожидают запчасти</div><div class="kpi-value" style="color:var(--warning);">5</div></div>
+          <div class="kpi"><div class="kpi-label">Соблюдение норм-часов</div><div class="kpi-value">94<span class="kpi-unit">%</span></div></div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:14px;">Установки в ТО</div>
+          <table class="table">
+            <thead><tr><th>ID</th><th>Модель</th><th>Моточасы</th><th>Тип ТО</th><th>Этап</th><th>Прогноз готовности</th></tr></thead>
+            <tbody id="serviceBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- =========== FINANCE =========== -->
+      <div class="view" id="view-finance">
+        <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr);">
+          <div class="kpi"><div class="kpi-label">Выручка месяца</div><div class="kpi-value">32.6<span class="kpi-unit">млн ₽</span></div><div class="kpi-delta up">▲ 8%</div></div>
+          <div class="kpi"><div class="kpi-label">Аренда</div><div class="kpi-value" style="color:var(--accent);">18.4<span class="kpi-unit">млн</span></div></div>
+          <div class="kpi"><div class="kpi-label">Лизинг</div><div class="kpi-value" style="color:#A87C28;">14.2<span class="kpi-unit">млн</span></div></div>
+          <div class="kpi"><div class="kpi-label">Дебиторка</div><div class="kpi-value" style="color:var(--error);">3.8<span class="kpi-unit">млн</span></div><div class="kpi-delta warn">просрочка</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Динамика выручки за полугодие</div></div>
+          <div style="height:280px;"><canvas id="revChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- =========== REPORTS =========== -->
+      <div class="view" id="view-reports">
+        <div class="stub">
+          <div class="stub-ico">📊</div>
+          <h3>Отчёты</h3>
+          <p>КИП по типам установок, P&amp;L аренда/лизинг, прогноз cash flow, износ парка.<br>В следующей итерации: настраиваемые срезы и план-факт.</p>
+        </div>
+      </div>
+
+      <!-- =========== SETTINGS =========== -->
+      <div class="view" id="view-settings">
+        <div class="stub">
+          <div class="stub-ico">⚙</div>
+          <h3>Настройки</h3>
+          <p>Пользователи и роли, тарифные сетки аренды, лизинговые программы, политика скоринга.<br>Интеграции: 1С:Лизинг, банки, страховые, телематика.</p>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal" onclick="if(event.target===this) closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div id="modalTitle" style="font-size:17px;font-weight:700;"></div>
+        <div id="modalSubtitle" style="font-size:12px;color:var(--text-muted);margin-top:2px;"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<!-- Cmd+K -->
+<div class="cmdk-overlay" id="cmdkOverlay" onclick="if(event.target===this) closeSearch()">
+  <div class="cmdk-box">
+    <div class="cmdk-input-wrap">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-muted);"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="cmdk-input" id="cmdkInput" placeholder="Установки, клиенты, договоры, заявки..." autocomplete="off">
+      <span class="cmdk-hint">ESC закрыть</span>
+    </div>
+    <div class="cmdk-results" id="cmdkResults"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <div class="toast-title" id="toastTitle"></div>
+  <div class="toast-body" id="toastBody"></div>
+</div>
+
+<script>
+/* ====================== DATA ====================== */
+const CITIES = window.RUSSIA_CITIES;
+
+const RIG_TYPES = {
+  'УРБ-2А-2':       { type: 'Гидрогеология', depth: 250 },
+  'УРБ-4Т':         { type: 'Гидрогеология', depth: 300 },
+  'МБУ-150':        { type: 'Малогабарит',   depth: 150 },
+  'ЗИФ-650М':       { type: 'Геология',      depth: 650 },
+  'СБА-500':        { type: 'Геология',      depth: 500 },
+  'БУ-2500ЭП':      { type: 'Нефтегаз',      depth: 2500 },
+  'БУ-3000ЭУК':     { type: 'Нефтегаз',      depth: 3000 },
+  'Atlas Copco T-35':{ type: 'Карьер',       depth: 35 },
+  'Sandvik DR461':  { type: 'Карьер',        depth: 50 },
+  'М-20':           { type: 'Колтюбинг',     depth: 2000 },
+  'М-40':           { type: 'Колтюбинг',     depth: 4000 }
+};
+
+const CLIENTS = [
+  { id:'C001', name:'ООО «Скважина-Сервис»',  type:'оба',      contracts:8,  revenue:5800000, manager:'Орлова Е.', nps:9, scoring:'A', sector:'Гидрогеология' },
+  { id:'C002', name:'ГК «Геопроект»',          type:'аренда',   contracts:5,  revenue:3200000, manager:'Орлова Е.', nps:8, scoring:'B', sector:'Геологоразведка' },
+  { id:'C003', name:'АО «РН-Бурение»',         type:'лизинг',   contracts:12, revenue:18400000,manager:'Соколов И.',nps:9, scoring:'A', sector:'Нефтесервис' },
+  { id:'C004', name:'ООО «Башнефть-Бурение»',  type:'оба',      contracts:9,  revenue:14200000,manager:'Соколов И.',nps:8, scoring:'A', sector:'Нефтесервис' },
+  { id:'C005', name:'ООО «АкваГео»',           type:'аренда',   contracts:4,  revenue:1800000, manager:'Орлова Е.', nps:7, scoring:'C', sector:'Гидрогеология' },
+  { id:'C006', name:'ГК «УралНедра»',          type:'лизинг',   contracts:3,  revenue:6400000, manager:'Соколов И.',nps:7, scoring:'B', sector:'Карьер' },
+  { id:'C007', name:'ООО «СибГео»',            type:'аренда',   contracts:6,  revenue:2900000, manager:'Орлова Е.', nps:6, scoring:'C', sector:'Геологоразведка' },
+  { id:'C008', name:'ИП Семёнов А.С.',         type:'аренда',   contracts:2,  revenue:680000,  manager:'Орлова Е.', nps:5, scoring:'D', sector:'Гидрогеология' }
+];
+
+// Парк (демо: 12 показательных, дальше — статистика)
+const FLEET = [
+  { id:'RIG-042', model:'БУ-2500ЭП',     region:'tum', hours:6840, status:'rental',  client:'АО «РН-Бурение»',          contract:'LEASE-2026-0142' },
+  { id:'RIG-051', model:'БУ-3000ЭУК',    region:'tum', hours:5120, status:'leasing', client:'АО «РН-Бурение»',          contract:'FIN-2026-0078' },
+  { id:'RIG-067', model:'УРБ-2А-2',      region:'tat', hours:3420, status:'rental',  client:'ООО «Скважина-Сервис»',    contract:'LEASE-2026-0138' },
+  { id:'RIG-084', model:'ЗИФ-650М',      region:'svr', hours:8120, status:'rental',  client:'ГК «Геопроект»',           contract:'LEASE-2026-0135' },
+  { id:'RIG-118', model:'Atlas Copco T-35', region:'krs', hours:2840, status:'leasing', client:'ГК «УралНедра»',        contract:'FIN-2026-0061' },
+  { id:'RIG-128', model:'М-20',          region:'tum', hours:4200, status:'rental',  client:'ООО «Башнефть-Бурение»',   contract:'LEASE-2026-0140' },
+  { id:'RIG-145', model:'МБУ-150',       region:'nso', hours:1820, status:'rental',  client:'ООО «СибГео»',             contract:'LEASE-2026-0144' },
+  { id:'RIG-156', model:'Sandvik DR461', region:'kub', hours:5400, status:'leasing', client:'ООО «Башнефть-Бурение»',   contract:'FIN-2026-0072' },
+  { id:'RIG-167', model:'СБА-500',       region:'msk', hours:0,    status:'base',    client:'—',                        contract:'—' },
+  { id:'RIG-172', model:'УРБ-4Т',        region:'svr', hours:2300, status:'base',    client:'—',                        contract:'—' },
+  { id:'RIG-184', model:'БУ-2500ЭП',     region:'tum', hours:7600, status:'service', client:'АО «РН-Бурение»',          contract:'LEASE-2026-0125' },
+  { id:'RIG-198', model:'БУ-3000ЭУК',    region:'tum', hours:9200, status:'leasing', client:'АО «РН-Бурение»',          contract:'FIN-2026-0055' }
+];
+
+const RENTAL_CONTRACTS = [
+  { id:'LEASE-2026-0142', client:'АО «РН-Бурение»',          rig:'RIG-042', start:'01.04.2026', end:'30.06.2026', rate:165000, region:'tum', operator:true,  status:'active', risk:false },
+  { id:'LEASE-2026-0140', client:'ООО «Башнефть-Бурение»',   rig:'RIG-128', start:'15.04.2026', end:'14.07.2026', rate:185000, region:'tum', operator:true,  status:'active', risk:false },
+  { id:'LEASE-2026-0138', client:'ООО «Скважина-Сервис»',    rig:'RIG-067', start:'10.04.2026', end:'29.05.2026', rate:42000,  region:'tat', operator:false, status:'active', risk:true  }, // завершается через 4 дня
+  { id:'LEASE-2026-0135', client:'ГК «Геопроект»',           rig:'RIG-084', start:'01.05.2026', end:'31.05.2026', rate:58000,  region:'svr', operator:true,  status:'active', risk:true  }, // завершается через 6 дней
+  { id:'LEASE-2026-0144', client:'ООО «СибГео»',             rig:'RIG-145', start:'05.05.2026', end:'30.07.2026', rate:38000,  region:'nso', operator:true,  status:'active', risk:false },
+  { id:'LEASE-2026-0125', client:'АО «РН-Бурение»',          rig:'RIG-184', start:'10.03.2026', end:'09.06.2026', rate:165000, region:'tum', operator:true,  status:'active', risk:false }
+];
+
+const LEASING_CONTRACTS = [
+  { id:'FIN-2026-0078', client:'АО «РН-Бурение»',         rig:'RIG-051', amount:48000000, term:60, paid:8,  remaining:52, monthly:920000,  next:'01.06.2026', status:'active',  overdue:false },
+  { id:'FIN-2026-0061', client:'ГК «УралНедра»',          rig:'RIG-118', amount:18500000, term:36, paid:12, remaining:24, monthly:560000,  next:'15.05.2026', status:'overdue', overdue:true  },
+  { id:'FIN-2026-0072', client:'ООО «Башнефть-Бурение»',  rig:'RIG-156', amount:22000000, term:48, paid:9,  remaining:39, monthly:540000,  next:'05.06.2026', status:'active',  overdue:false },
+  { id:'FIN-2026-0055', client:'АО «РН-Бурение»',         rig:'RIG-198', amount:52000000, term:60, paid:18, remaining:42, monthly:980000,  next:'10.06.2026', status:'active',  overdue:false },
+  { id:'FIN-2026-0048', client:'ООО «Башнефть-Бурение»',  rig:'RIG-204', amount:32000000, term:60, paid:22, remaining:38, monthly:620000,  next:'20.05.2026', status:'overdue', overdue:true  }
+];
+
+const REQUESTS = [
+  { id:'REQ-2026-1042', type:'rental',  client:'ООО «Скважина-Сервис»',  rig:'УРБ-2А-2',      region:'tat', period:'2 мес',     price:84000,  urgent:false, scoring:null },
+  { id:'REQ-2026-1041', type:'leasing', client:'ГК «Геопроект»',          rig:'ЗИФ-650М',     region:'svr', term:'36 мес',      price:18500000, urgent:false, scoring:'pending' },
+  { id:'REQ-2026-1040', type:'rental',  client:'ООО «АкваГео»',           rig:'МБУ-150',      region:'nso', period:'30 смен',   price:240000, urgent:true,  scoring:null },
+  { id:'REQ-2026-1039', type:'leasing', client:'ООО «СибГео»',            rig:'СБА-500',      region:'nso', term:'48 мес',      price:14200000, urgent:false, scoring:'pending' },
+  { id:'REQ-2026-1038', type:'rental',  client:'АО «РН-Бурение»',         rig:'БУ-2500ЭП',    region:'tum', period:'3 мес',     price:495000, urgent:false, scoring:null },
+  { id:'REQ-2026-1037', type:'rental',  client:'ГК «УралНедра»',          rig:'Atlas Copco T-35', region:'svr', period:'45 смен', price:585000, urgent:false, scoring:null }
+];
+
+const SERVICE_ITEMS = [
+  { id:'RIG-184', model:'БУ-2500ЭП',    hours:7600, type:'ТО-3 (4500ч)',  stage:'В работе',           eta:'28.05.2026' },
+  { id:'RIG-061', model:'УРБ-2А-2',     hours:4520, type:'Капремонт',     stage:'Ожидает запчасти',   eta:'10.06.2026' },
+  { id:'RIG-092', model:'БУ-3000ЭУК',   hours:8240, type:'ТО-2 (3000ч)',  stage:'Диагностика',        eta:'30.05.2026' },
+  { id:'RIG-103', model:'Sandvik DR461',hours:5800, type:'Замена долот',  stage:'В работе',           eta:'27.05.2026' },
+  { id:'RIG-119', model:'ЗИФ-650М',     hours:6020, type:'ТО-2 (3000ч)',  stage:'Ожидает запчасти',   eta:'05.06.2026' }
+];
+
+/* ====================== HELPERS ====================== */
+function showToast(title, body) {
+  document.getElementById('toastTitle').textContent = title;
+  document.getElementById('toastBody').textContent = body || '';
+  const t = document.getElementById('toast');
+  t.classList.add('visible');
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => t.classList.remove('visible'), 3000);
+}
+function openModal(title, sub, body, actions) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalSubtitle').textContent = sub || '';
+  document.getElementById('modalBody').innerHTML = body || '';
+  document.getElementById('modalActions').innerHTML = actions || '<button class="btn btn-secondary" onclick="closeModal()">Закрыть</button>';
+  document.getElementById('modal').classList.add('visible');
+}
+function closeModal() { document.getElementById('modal').classList.remove('visible'); }
+
+const TITLES = {
+  dashboard: ['Дашборд','Понедельник, 25 мая 2026 · Захаров В.К. (директор парка)'],
+  map:      ['Карта парка','200 установок в 8 регионах'],
+  fleet:    ['Парк','200 установок · фильтрация и экспорт'],
+  contracts:['Договоры','Аренда и лизинг — раздельные пайплайны'],
+  requests: ['Заявки','6 невзятых, 2 на скоринге'],
+  clients:  ['Клиенты','8 ключевых клиентов · кредитный скоринг A/B/C/D'],
+  service:  ['Сервис','9 установок в ТО'],
+  finance:  ['Финансы','Выручка раздельно по аренде и лизингу'],
+  reports:  ['Отчёты','Готовые срезы парка'],
+  settings: ['Настройки','Тарифы, программы лизинга, интеграции']
+};
+function switchView(view, el) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+  else { const x = document.querySelector('[data-view="'+view+'"]'); if (x) x.classList.add('active'); }
+  const [t, s] = TITLES[view] || [view,''];
+  document.getElementById('hdrTitle').textContent = t;
+  document.getElementById('hdrSub').textContent = s;
+  if (view === 'map') renderMap('Full');
+  if (view === 'finance') renderRevChart();
+  if (view === 'fleet') renderFleet();
+  if (view === 'service') renderService();
+}
+
+/* ====================== MODE SWITCH ====================== */
+let _mode = 'all';
+function setMode(el, m) {
+  document.querySelectorAll('#modeSeg button').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  _mode = m;
+  showToast('Режим', m === 'all' ? 'Все договоры' : (m === 'rental' ? 'Только аренда' : 'Только лизинг'));
+}
+
+/* ====================== INSIGHTS ====================== */
+const INSIGHTS = [
+  { type:'warning',  tag:'Простой',
+    title:'RIG-042 простаивает 12 дней',
+    text:'БУ-2500ЭП на базе в Тюмени. REQ-2026-1042 ждёт борт из той же группы — предложить?' },
+  { type:'critical', tag:'Просрочка',
+    title:'FIN-2026-0061: 3-й месяц без платежа',
+    text:'ГК «УралНедра», ставка C. Накопилось 1.68 млн ₽. Эскалация в кредитный отдел?' },
+  { type:'warning',  tag:'Скоринг',
+    title:'2 заявки на лизинг ждут решения',
+    text:'REQ-2026-1041 (Геопроект) и REQ-2026-1039 (СибГео). Документы на скоринге 3 дня.' },
+  { type:'positive', tag:'Спрос',
+    title:'Гидрогеология в Новосибирске +40%',
+    text:'За май +18 заявок относительно апреля. Стоит перебросить 2-3 МБУ из СПб?' }
+];
+function renderInsights() {
+  document.getElementById('insightsGrid').innerHTML =
+    INSIGHTS.slice(0,3).map(i => `
+      <div class="insight ${i.type}" onclick="showToast('${i.tag}','${i.title}')">
+        <div class="insight-tag">${i.tag}</div>
+        <div class="insight-title">${i.title}</div>
+        <div class="insight-text">${i.text}</div>
+      </div>
+    `).join('');
+}
+
+/* ====================== TOP CLIENTS + DEMAND ====================== */
+function renderTopClients() {
+  document.getElementById('topClientsList').innerHTML = CLIENTS.slice(0,5).sort((a,b)=>b.revenue-a.revenue).map(c => `
+    <div style="padding:10px 0;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);cursor:pointer;" onclick="openClientCard('${c.id}')">
+      <div class="score-badge score-${c.scoring}">${c.scoring}</div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:13px;font-weight:700;">${c.name}</div>
+        <div style="font-size:11px;color:var(--text-muted);">${c.type} · ${c.contracts} дог.</div>
+      </div>
+      <div style="font-size:13px;font-weight:700;text-align:right;">${(c.revenue/1e6).toFixed(1)} млн</div>
+    </div>
+  `).join('');
+}
+function renderDemand() {
+  const items = [
+    ['Нефтегаз (БУ-2500/3000)',  18, 'tum'],
+    ['Гидрогеология (УРБ/МБУ)',  14, 'nso'],
+    ['Геологоразведка (ЗИФ/СБА)', 9, 'svr'],
+    ['Карьерное (Atlas/Sandvik)', 7, 'krs'],
+    ['Колтюбинг (М-20/40)',       4, 'tat']
+  ];
+  const max = Math.max(...items.map(i => i[1]));
+  document.getElementById('demandByType').innerHTML = items.map(([name, n]) => `
+    <div style="padding:6px 0;">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+        <span>${name}</span><span style="font-weight:700;color:var(--accent);">${n}</span>
+      </div>
+      <div style="height:6px;background:var(--bg);border-radius:3px;overflow:hidden;">
+        <div style="height:100%;background:linear-gradient(90deg,var(--accent),var(--secondary));width:${(n/max*100).toFixed(0)}%;"></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ====================== TOP CONTRACTS (dashboard) ====================== */
+function renderTopContracts() {
+  document.getElementById('rentalTopBody').innerHTML = RENTAL_CONTRACTS.slice(0,4).map(c => `
+    <tr onclick="openContractDetail('rental','${c.id}')">
+      <td style="font-weight:700;color:var(--accent);">${c.id}</td>
+      <td>${c.client.replace('«','').replace('»','')}</td>
+      <td>${c.rig}</td>
+      <td style="${c.risk?'color:var(--error);font-weight:700;':''}">${c.end}${c.risk?' ⚠':''}</td>
+    </tr>
+  `).join('');
+  document.getElementById('leasingTopBody').innerHTML = LEASING_CONTRACTS.slice(0,4).map(c => `
+    <tr onclick="openContractDetail('leasing','${c.id}')">
+      <td style="font-weight:700;color:#A87C28;">${c.id}</td>
+      <td>${c.client.replace('«','').replace('»','')}</td>
+      <td>${c.rig}</td>
+      <td style="${c.overdue?'color:var(--error);font-weight:700;':''}">${c.next}${c.overdue?' ⚠':''}</td>
+    </tr>
+  `).join('');
+}
+
+/* ====================== MAP ====================== */
+const SVGNS = 'http://www.w3.org/2000/svg';
+let _mapFilter = 'all';
+function _svg(tag, attrs) {
+  const el = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  return el;
+}
+function renderRegions(groupId) {
+  const g = document.getElementById(groupId);
+  if (!g || !window.RUSSIA_PATHS) return;
+  g.innerHTML = '';
+  const T = window.RUSSIA_REGION_TRAFFIC || {};
+  window.RUSSIA_PATHS.forEach(r => {
+    const cls = ['map-region'];
+    if (r.id && T[r.id]) cls.push('hot' + T[r.id]);
+    g.appendChild(_svg('path', { d: r.d, class: cls.join(' ') }));
+  });
+}
+function renderCities(groupId) {
+  const g = document.getElementById(groupId);
+  if (!g) return;
+  g.innerHTML = '';
+  Object.keys(CITIES).forEach(key => {
+    const c = CITIES[key];
+    g.appendChild(_svg('circle', { cx: c.x, cy: c.y, r: 4, class: 'map-city-dot' }));
+    const t = _svg('text', { x: c.x, y: c.y - 9, class: 'map-city-label', 'text-anchor': 'middle' });
+    t.textContent = c.name;
+    g.appendChild(t);
+  });
+}
+function _rigData() {
+  // Из FLEET генерируем точки рядом с регионами
+  const out = [];
+  FLEET.forEach((f, i) => {
+    const c = CITIES[f.region];
+    if (!c) return;
+    // Распределяем по кругу вокруг города
+    const angle = (i * 47) % 360;
+    const r = 12 + (i % 3) * 6;
+    const x = c.x + Math.cos(angle * Math.PI / 180) * r;
+    const y = c.y + Math.sin(angle * Math.PI / 180) * r;
+    out.push({ ...f, x, y });
+  });
+  // Добавим ещё «свободных» точек около баз
+  const baseSpots = [
+    { city:'msk', dx:-18, dy:5,  status:'base', id:'RIG-211', model:'УРБ-2А-2' },
+    { city:'spb', dx:-15, dy:8,  status:'base', id:'RIG-219', model:'МБУ-150' },
+    { city:'svr', dx:14,  dy:-8, status:'base', id:'RIG-225', model:'СБА-500' }
+  ];
+  baseSpots.forEach(b => {
+    const c = CITIES[b.city];
+    if (!c) return;
+    out.push({ ...b, x: c.x + b.dx, y: c.y + b.dy, region: b.city, hours: 0, client: '—', contract: '—' });
+  });
+  return out;
+}
+function renderRigs(groupId, tooltipId) {
+  const g = document.getElementById(groupId);
+  if (!g) return;
+  const rigs = _rigData();
+  const filtered = rigs.filter(r => _mapFilter === 'all' || r.status === _mapFilter || (_mapFilter === 'base' && r.status === 'base'));
+  g.innerHTML = '';
+  const tt = document.getElementById(tooltipId);
+  filtered.forEach(r => {
+    const kind = (r.status === 'rental') ? 'rental' : (r.status === 'leasing') ? 'leasing' : 'base';
+    if (kind !== 'base') {
+      const fillRGBA = kind === 'rental' ? 'rgba(242,100,25,0.5)' : 'rgba(217,160,62,0.5)';
+      g.appendChild(_svg('circle', { cx: r.x, cy: r.y, r: 11, class: 'map-rig-glow', fill: fillRGBA }));
+    }
+    const c = _svg('circle', {
+      cx: r.x, cy: r.y, r: kind === 'base' ? 4 : 5.5,
+      class: 'map-rig-svg ' + kind,
+      stroke: 'white', 'stroke-width': 2
+    });
+    c.addEventListener('mouseenter', (e) => {
+      const labelMap = { rental:'<strong>В аренде</strong>', leasing:'<strong style="color:#E0B870;">В лизинге</strong>', base:'<strong style="color:#AAB7C6;">База</strong>' };
+      tt.innerHTML = `
+        <div>${labelMap[kind]}</div>
+        <div class="map-tooltip-line"><span>ID:</span><span>${r.id}</span></div>
+        <div class="map-tooltip-line"><span>Модель:</span><span>${r.model}</span></div>
+        ${r.client && r.client !== '—' ? `<div class="map-tooltip-line"><span>Клиент:</span><span>${r.client}</span></div>` : ''}
+        ${r.contract && r.contract !== '—' ? `<div class="map-tooltip-line"><span>Договор:</span><span>${r.contract}</span></div>` : ''}
+      `;
+      const box = e.currentTarget.ownerSVGElement.parentElement;
+      const rect = box.getBoundingClientRect();
+      tt.style.left = (e.clientX - rect.left) + 'px';
+      tt.style.top  = (e.clientY - rect.top)  + 'px';
+      tt.classList.add('visible');
+    });
+    c.addEventListener('mousemove', (e) => {
+      const box = e.currentTarget.ownerSVGElement.parentElement;
+      const rect = box.getBoundingClientRect();
+      tt.style.left = (e.clientX - rect.left) + 'px';
+      tt.style.top  = (e.clientY - rect.top)  + 'px';
+    });
+    c.addEventListener('mouseleave', () => tt.classList.remove('visible'));
+    c.addEventListener('click', () => openRigCard(r.id));
+    g.appendChild(c);
+  });
+}
+function setMapFilter(el, f) {
+  document.querySelectorAll('.map-filter').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll(`[data-f="${f}"]`).forEach(b => b.classList.add('active'));
+  _mapFilter = f;
+  renderRigs('mapRigs','mapTooltip');
+  renderRigs('mapRigsFull','mapTooltipFull');
+}
+function renderMap(suffix) {
+  renderRegions('mapRegions'+suffix);
+  renderCities('mapCities'+suffix);
+  renderRigs('mapRigs'+suffix, 'mapTooltip'+suffix);
+}
+
+/* ====================== FLEET ====================== */
+let _fleetSort = { col:'id', dir:'asc' };
+function renderFleet() {
+  const tf = document.getElementById('fleetTypeFilter').value;
+  const sf = document.getElementById('fleetStatusFilter').value;
+  let rows = FLEET.slice();
+  if (tf !== 'all') rows = rows.filter(r => r.model === tf);
+  if (sf !== 'all') rows = rows.filter(r => r.status === sf);
+  const dir = _fleetSort.dir === 'asc' ? 1 : -1;
+  rows.sort((a,b) => {
+    let va, vb;
+    switch (_fleetSort.col) {
+      case 'depth':  va = RIG_TYPES[a.model]?.depth || 0; vb = RIG_TYPES[b.model]?.depth || 0; break;
+      case 'type':   va = RIG_TYPES[a.model]?.type  || ''; vb = RIG_TYPES[b.model]?.type  || ''; break;
+      case 'region': va = a.region; vb = b.region; break;
+      case 'hours':  va = a.hours;  vb = b.hours;  break;
+      default:       va = a[_fleetSort.col]; vb = b[_fleetSort.col];
+    }
+    if (va < vb) return -dir;
+    if (va > vb) return  dir;
+    return 0;
+  });
+  const STATUS_LABEL = {
+    rental:  { l:'В аренде',  p:'warm'    },
+    leasing: { l:'В лизинге', p:'gold'    },
+    base:    { l:'На базе',   p:'muted'   },
+    service: { l:'В сервисе', p:'error'   }
+  };
+  document.getElementById('fleetBody').innerHTML = rows.map(r => {
+    const rt = RIG_TYPES[r.model] || {};
+    const st = STATUS_LABEL[r.status];
+    return `
+      <tr onclick="openRigCard('${r.id}')">
+        <td style="font-weight:700;color:var(--primary);">${r.id}</td>
+        <td>${r.model}</td>
+        <td style="color:var(--text-muted);">${rt.type || '—'}</td>
+        <td style="text-align:right;">${rt.depth ? rt.depth.toLocaleString('ru') : '—'}</td>
+        <td>${CITIES[r.region] ? CITIES[r.region].name : r.region}</td>
+        <td style="text-align:right;">${r.hours.toLocaleString('ru')}</td>
+        <td><span class="pill ${st.p}">${st.l}</span></td>
+        <td style="color:var(--text-muted);">${r.client}</td>
+      </tr>
+    `;
+  }).join('');
+  document.querySelectorAll('#fleetTable th.sortable').forEach(th => {
+    th.classList.remove('asc','desc');
+    if (th.dataset.sort === _fleetSort.col) th.classList.add(_fleetSort.dir);
+  });
+}
+document.querySelectorAll('#fleetTable th.sortable').forEach(th => {
+  th.addEventListener('click', () => {
+    if (_fleetSort.col === th.dataset.sort) _fleetSort.dir = _fleetSort.dir === 'asc' ? 'desc' : 'asc';
+    else { _fleetSort.col = th.dataset.sort; _fleetSort.dir = 'asc'; }
+    renderFleet();
+  });
+});
+
+/* ====================== EXPORT CSV ====================== */
+function exportFleetCSV() {
+  const headers = ['ID','Модель','Тип','Глубина, м','Регион','Моточасы','Статус','Клиент','Договор'];
+  const rows = FLEET.map(r => {
+    const rt = RIG_TYPES[r.model] || {};
+    return [r.id, r.model, rt.type || '', rt.depth || '', CITIES[r.region] ? CITIES[r.region].name : r.region, r.hours, r.status, r.client, r.contract];
+  });
+  const csv = [headers.map(h => '"'+h+'"').join(';')]
+    .concat(rows.map(r => r.map(v => '"' + String(v).replace(/"/g,'""') + '"').join(';')))
+    .join('\r\n');
+  const blob = new Blob(['﻿' + csv], { type:'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'fleet_' + new Date().toISOString().slice(0,10) + '.csv';
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 0);
+  showToast('Экспорт', 'fleet_*.csv загружен');
+}
+
+/* ====================== CONTRACTS TABS ====================== */
+let _contractTab = 'rental';
+function setContractTab(el, t) {
+  document.querySelectorAll('#view-contracts .tab').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+  _contractTab = t;
+  renderContracts();
+}
+function renderContracts() {
+  const head = document.getElementById('contractsHead');
+  const body = document.getElementById('contractsBody');
+  if (_contractTab === 'rental') {
+    head.innerHTML = '<tr><th>Договор</th><th>Клиент</th><th>Установка</th><th>Период</th><th style="text-align:right;">Ставка/смена</th><th>Регион</th><th>С оператором</th><th>Статус</th></tr>';
+    body.innerHTML = RENTAL_CONTRACTS.map(c => `
+      <tr onclick="openContractDetail('rental','${c.id}')">
+        <td style="font-weight:700;color:var(--accent);">${c.id}</td>
+        <td>${c.client}</td>
+        <td>${c.rig}</td>
+        <td>${c.start} → <span style="${c.risk?'color:var(--error);font-weight:700;':''}">${c.end}${c.risk?' ⚠':''}</span></td>
+        <td style="text-align:right;font-weight:700;">${c.rate.toLocaleString('ru')} ₽</td>
+        <td>${CITIES[c.region] ? CITIES[c.region].name : c.region}</td>
+        <td>${c.operator ? '✓' : '—'}</td>
+        <td><span class="pill ${c.risk?'warm':'success'}">${c.risk?'Завершается':'Активен'}</span></td>
+      </tr>
+    `).join('');
+  } else {
+    head.innerHTML = '<tr><th>Договор</th><th>Клиент</th><th>Установка</th><th style="text-align:right;">Сумма</th><th>Срок</th><th>Платежей</th><th style="text-align:right;">Ежемесячно</th><th>След. платёж</th><th>Статус</th></tr>';
+    body.innerHTML = LEASING_CONTRACTS.map(c => `
+      <tr onclick="openContractDetail('leasing','${c.id}')">
+        <td style="font-weight:700;color:#A87C28;">${c.id}</td>
+        <td>${c.client}</td>
+        <td>${c.rig}</td>
+        <td style="text-align:right;font-weight:700;">${(c.amount/1e6).toFixed(1)} млн ₽</td>
+        <td>${c.term} мес</td>
+        <td>${c.paid} / ${c.term}</td>
+        <td style="text-align:right;">${c.monthly.toLocaleString('ru')} ₽</td>
+        <td style="${c.overdue?'color:var(--error);font-weight:700;':''}">${c.next}${c.overdue?' ⚠':''}</td>
+        <td><span class="pill ${c.overdue?'error':'success'}">${c.overdue?'Просрочка':'Активен'}</span></td>
+      </tr>
+    `).join('');
+  }
+}
+
+/* ====================== REQUESTS ====================== */
+function renderRequests() {
+  document.getElementById('requestsList').innerHTML = REQUESTS.map(r => {
+    const isLeasing = r.type === 'leasing';
+    return `
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:10px;display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;border-left:4px solid ${isLeasing?'var(--secondary)':'var(--accent)'};">
+        <div style="min-width:160px;">
+          <div style="font-weight:700;color:${isLeasing?'#A87C28':'var(--accent)'};">${r.id}</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${isLeasing?'ЛИЗИНГ':'АРЕНДА'}${r.urgent?' · <span style="color:var(--error);font-weight:700;">срочно</span>':''}${r.scoring==='pending'?' · <span style="color:var(--warning);font-weight:700;">скоринг</span>':''}</div>
+        </div>
+        <div>
+          <div style="font-weight:600;font-size:14px;">${r.client}</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${r.rig} · ${CITIES[r.region] ? CITIES[r.region].name : r.region} · ${r.period || r.term}</div>
+          <div style="font-size:13px;font-weight:700;color:${isLeasing?'#A87C28':'var(--accent)'};margin-top:6px;">${r.price.toLocaleString('ru')} ₽</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          ${r.scoring==='pending' ? `<button class="btn btn-secondary" onclick="showToast('Скоринг','Запрос документов отправлен клиенту')">📋 Документы</button>` : ''}
+          <button class="btn btn-secondary" onclick="showToast('Отказ','Заявка ${r.id} отклонена')">Отказать</button>
+          <button class="btn btn-primary" onclick="showToast('Принято','${r.id} переведена в работу')">Принять</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* ====================== CLIENTS ====================== */
+function renderClients() {
+  document.getElementById('clientsBody').innerHTML = CLIENTS.map(c => `
+    <tr onclick="openClientCard('${c.id}')">
+      <td style="font-weight:700;">${c.name}<div style="font-size:11px;color:var(--text-muted);font-weight:400;">${c.sector}</div></td>
+      <td><span class="pill ${c.type==='лизинг'?'gold':(c.type==='аренда'?'warm':'info')}">${c.type}</span></td>
+      <td style="text-align:center;">${c.contracts}</td>
+      <td style="text-align:right;font-weight:700;">${c.revenue.toLocaleString('ru')}</td>
+      <td>${c.manager}</td>
+      <td><div class="score-badge score-${c.scoring}">${c.scoring}</div></td>
+      <td><span class="pill ${c.nps>=8?'success':c.nps>=6?'warm':'error'}">${c.nps}/10</span></td>
+    </tr>
+  `).join('');
+}
+function openClientCard(id) {
+  const c = CLIENTS.find(x => x.id === id);
+  if (!c) return;
+  const scoreColor = c.scoring === 'A' ? 'var(--success)' : c.scoring === 'B' ? '#6FB85A' : c.scoring === 'C' ? 'var(--warning)' : 'var(--error)';
+  const rec = c.scoring === 'A' ? 'Одобрить лизинг до 80 млн ₽ без доп. условий' :
+              c.scoring === 'B' ? 'Одобрить лизинг до 40 млн ₽ при первом взносе 20%' :
+              c.scoring === 'C' ? 'Требуется поручитель или повышенный взнос 30%' :
+              'Только под полное обеспечение или отказ';
+  openModal(c.name, `${c.sector} · ${c.contracts} активных договоров`, `
+    <div style="display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;margin-bottom:18px;">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+        <div class="score-badge score-${c.scoring}" style="width:64px;height:64px;font-size:28px;">${c.scoring}</div>
+        <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.4px;font-weight:600;">Кредитный скоринг</div>
+      </div>
+      <div style="background:${scoreColor};color:white;padding:14px;border-radius:10px;font-size:13px;line-height:1.5;">
+        <strong>Рекомендация лизинга:</strong><br>${rec}
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div style="background:var(--bg);padding:12px;border-radius:9px;">
+        <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">Тип сотрудничества</div>
+        <div style="font-weight:700;margin-top:2px;">${c.type}</div>
+      </div>
+      <div style="background:var(--bg);padding:12px;border-radius:9px;">
+        <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">Выручка YTD</div>
+        <div style="font-weight:700;margin-top:2px;">${(c.revenue/1e6).toFixed(1)} млн ₽</div>
+      </div>
+      <div style="background:var(--bg);padding:12px;border-radius:9px;">
+        <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">Менеджер</div>
+        <div style="font-weight:700;margin-top:2px;">${c.manager}</div>
+      </div>
+      <div style="background:var(--bg);padding:12px;border-radius:9px;">
+        <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">NPS</div>
+        <div style="font-weight:700;margin-top:2px;">${c.nps}/10</div>
+      </div>
+    </div>
+  `, `<button class="btn btn-secondary" onclick="closeModal()">Закрыть</button>
+      <button class="btn btn-primary" onclick="closeModal();showToast('Звонок','Соединяю с менеджером ${c.manager}')">📞 Менеджеру</button>`);
+}
+
+/* ====================== CONTRACT DETAIL ====================== */
+function openContractDetail(kind, id) {
+  if (kind === 'rental') {
+    const c = RENTAL_CONTRACTS.find(x => x.id === id);
+    if (!c) return;
+    openModal(c.id, `${c.client} · ${c.rig}`, `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
+        <div style="background:var(--bg);padding:12px;border-radius:9px;"><div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">Период</div><div style="font-weight:700;margin-top:2px;">${c.start} → ${c.end}</div></div>
+        <div style="background:var(--bg);padding:12px;border-radius:9px;"><div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">Ставка/смена</div><div style="font-weight:700;margin-top:2px;">${c.rate.toLocaleString('ru')} ₽</div></div>
+        <div style="background:var(--bg);padding:12px;border-radius:9px;"><div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">Регион</div><div style="font-weight:700;margin-top:2px;">${CITIES[c.region]?CITIES[c.region].name:c.region}</div></div>
+        <div style="background:var(--bg);padding:12px;border-radius:9px;"><div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">С оператором</div><div style="font-weight:700;margin-top:2px;">${c.operator?'Да':'Нет'}</div></div>
+      </div>
+      ${c.risk ? `<div style="background:var(--accent-pale);color:var(--accent);padding:12px;border-radius:9px;font-size:13px;">⚠ <strong>Договор завершается:</strong> предложить продление или новую установку?</div>` : ''}
+    `, `<button class="btn btn-secondary" onclick="closeModal()">Закрыть</button>
+        <button class="btn btn-primary" onclick="closeModal();showToast('Продление','Предложение продления отправлено клиенту')">Продлить</button>`);
+  } else {
+    const c = LEASING_CONTRACTS.find(x => x.id === id);
+    if (!c) return;
+    const progress = (c.paid / c.term) * 100;
+    openModal(c.id, `${c.client} · ${c.rig}`, `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
+        <div style="background:var(--bg);padding:12px;border-radius:9px;"><div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">Сумма</div><div style="font-weight:700;margin-top:2px;">${(c.amount/1e6).toFixed(1)} млн ₽</div></div>
+        <div style="background:var(--bg);padding:12px;border-radius:9px;"><div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">Срок</div><div style="font-weight:700;margin-top:2px;">${c.term} мес</div></div>
+        <div style="background:var(--bg);padding:12px;border-radius:9px;"><div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">Ежемесячно</div><div style="font-weight:700;margin-top:2px;">${c.monthly.toLocaleString('ru')} ₽</div></div>
+        <div style="background:var(--bg);padding:12px;border-radius:9px;"><div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">Платежей</div><div style="font-weight:700;margin-top:2px;">${c.paid} из ${c.term}</div></div>
+      </div>
+      <div style="margin-bottom:6px;font-size:13px;font-weight:700;">Прогресс выплат</div>
+      <div style="height:8px;background:var(--bg);border-radius:4px;overflow:hidden;margin-bottom:18px;">
+        <div style="height:100%;background:linear-gradient(90deg,#A87C28,var(--secondary));width:${progress.toFixed(0)}%;"></div>
+      </div>
+      ${c.overdue ? `<div style="background:var(--error-pale);color:var(--error);padding:12px;border-radius:9px;font-size:13px;">⚠ <strong>Просрочка платежа:</strong> ${c.next}. Накоплено: ${(c.monthly*2/1e6).toFixed(2)} млн ₽. Эскалация в кредитный отдел?</div>` : `<div style="background:var(--success-pale);color:var(--success);padding:12px;border-radius:9px;font-size:13px;">✓ Платежи в графике. Следующий: <strong>${c.next}</strong></div>`}
+    `, `<button class="btn btn-secondary" onclick="closeModal()">Закрыть</button>
+        ${c.overdue ? `<button class="btn btn-primary" onclick="closeModal();showToast('Эскалация','Кредитный отдел уведомлён')">Эскалация</button>` : `<button class="btn btn-primary" onclick="closeModal();showToast('График','График платежей открыт')">График платежей</button>`}`);
+  }
+}
+
+/* ====================== RIG CARD ====================== */
+function openRigCard(id) {
+  const r = FLEET.find(x => x.id === id) || _rigData().find(x => x.id === id);
+  if (!r) { showToast('Установка', id + ' · базовая, ожидает назначения'); return; }
+  const rt = RIG_TYPES[r.model] || {};
+  const STATUS_TXT = { rental:'В аренде', leasing:'В лизинге', base:'На базе', service:'В сервисе' };
+  openModal(r.id + ' · ' + r.model, `${rt.type || ''} · глубина ${rt.depth || '—'} м`, `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
+      <div style="background:var(--bg);padding:12px;border-radius:9px;"><div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">Статус</div><div style="font-weight:700;margin-top:2px;">${STATUS_TXT[r.status] || r.status}</div></div>
+      <div style="background:var(--bg);padding:12px;border-radius:9px;"><div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">Регион</div><div style="font-weight:700;margin-top:2px;">${CITIES[r.region] ? CITIES[r.region].name : r.region}</div></div>
+      <div style="background:var(--bg);padding:12px;border-radius:9px;"><div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">Моточасы</div><div style="font-weight:700;margin-top:2px;">${(r.hours||0).toLocaleString('ru')} ч</div></div>
+      <div style="background:var(--bg);padding:12px;border-radius:9px;"><div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">Договор</div><div style="font-weight:700;margin-top:2px;">${r.contract||'—'}</div></div>
+    </div>
+    ${r.client && r.client !== '—' ? `<div style="background:var(--primary-pale);padding:12px;border-radius:9px;font-size:13px;"><strong>Клиент:</strong> ${r.client}</div>` : ''}
+  `);
+}
+
+/* ====================== SERVICE ====================== */
+function renderService() {
+  document.getElementById('serviceBody').innerHTML = SERVICE_ITEMS.map(s => {
+    const stagePill = s.stage === 'Ожидает запчасти' ? 'warm' : (s.stage === 'В работе' ? 'info' : 'muted');
+    return `
+      <tr onclick="showToast('${s.id}','${s.type} · ${s.stage}')">
+        <td style="font-weight:700;color:var(--primary);">${s.id}</td>
+        <td>${s.model}</td>
+        <td style="text-align:right;">${s.hours.toLocaleString('ru')}</td>
+        <td>${s.type}</td>
+        <td><span class="pill ${stagePill}">${s.stage}</span></td>
+        <td>${s.eta}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+/* ====================== FINANCE CHART ====================== */
+let _revChart = null;
+function renderRevChart() {
+  if (_revChart) return;
+  const ctx = document.getElementById('revChart');
+  if (!ctx) return;
+  _revChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Дек','Янв','Фев','Мар','Апр','Май'],
+      datasets: [
+        { label: 'Аренда, млн ₽',  data: [14.2, 15.6, 16.8, 17.4, 18.0, 18.4], backgroundColor:'#F26419' },
+        { label: 'Лизинг, млн ₽',  data: [11.8, 12.2, 13.0, 13.4, 14.0, 14.2], backgroundColor:'#D9A03E' }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } } }
+  });
+}
+
+/* ====================== Cmd+K ====================== */
+function _buildIdx() {
+  const idx = [];
+  FLEET.forEach(r => idx.push({
+    group:'Установки', icon:'🛢',
+    title: r.id + ' · ' + r.model,
+    sub: (RIG_TYPES[r.model]?.type || '') + ' · ' + (CITIES[r.region] ? CITIES[r.region].name : r.region),
+    text: (r.id + ' ' + r.model + ' ' + (r.client || '')).toLowerCase(),
+    action: () => openRigCard(r.id)
+  }));
+  CLIENTS.forEach(c => idx.push({
+    group:'Клиенты', icon:'🏢',
+    title: c.name,
+    sub: c.sector + ' · скоринг ' + c.scoring,
+    text: (c.name + ' ' + c.sector).toLowerCase(),
+    action: () => openClientCard(c.id)
+  }));
+  RENTAL_CONTRACTS.forEach(c => idx.push({
+    group:'Договоры аренды', icon:'📄',
+    title: c.id,
+    sub: c.client + ' · ' + c.rig,
+    text: (c.id + ' ' + c.client + ' ' + c.rig).toLowerCase(),
+    action: () => openContractDetail('rental', c.id)
+  }));
+  LEASING_CONTRACTS.forEach(c => idx.push({
+    group:'Договоры лизинга', icon:'📑',
+    title: c.id,
+    sub: c.client + ' · ' + c.rig + ' · ' + (c.amount/1e6).toFixed(1) + ' млн',
+    text: (c.id + ' ' + c.client + ' ' + c.rig).toLowerCase(),
+    action: () => openContractDetail('leasing', c.id)
+  }));
+  REQUESTS.forEach(r => idx.push({
+    group:'Заявки', icon:'📋',
+    title: r.id,
+    sub: r.client + ' · ' + (r.type === 'leasing' ? 'лизинг' : 'аренда'),
+    text: (r.id + ' ' + r.client + ' ' + r.rig).toLowerCase(),
+    action: () => switchView('requests', document.querySelector('[data-view=requests]'))
+  }));
+  return idx;
+}
+let _idx = null, _sel = 0;
+function openSearch() {
+  if (!_idx) _idx = _buildIdx();
+  document.getElementById('cmdkOverlay').classList.add('visible');
+  const inp = document.getElementById('cmdkInput');
+  inp.value = '';
+  renderSearchResults('');
+  setTimeout(() => inp.focus(), 30);
+}
+function closeSearch() { document.getElementById('cmdkOverlay').classList.remove('visible'); }
+function renderSearchResults(q) {
+  const query = (q || '').trim().toLowerCase();
+  const list = query === '' ? _idx.slice(0, 8) : _idx.filter(x => x.text.includes(query)).slice(0, 40);
+  _sel = 0;
+  const box = document.getElementById('cmdkResults');
+  if (list.length === 0) {
+    box.innerHTML = `<div class="cmdk-empty">Ничего не найдено. Попробуйте: <em>RIG, БУ-2500, РН-Бурение, FIN-2026, скоринг</em></div>`;
+    return;
+  }
+  const groups = {};
+  list.forEach((it, i) => { (groups[it.group] = groups[it.group] || []).push({...it, _i: i}); });
+  let html = '';
+  Object.keys(groups).forEach(g => {
+    html += `<div class="cmdk-group-title">${g}</div>`;
+    groups[g].forEach(it => {
+      html += `<div class="cmdk-item${it._i === _sel ? ' selected' : ''}" data-i="${it._i}">
+        <div class="cmdk-item-icon">${it.icon}</div>
+        <div><div class="cmdk-item-title">${it.title}</div><div class="cmdk-item-sub">${it.sub}</div></div>
+      </div>`;
+    });
+  });
+  box.innerHTML = html;
+  box._list = list;
+  box.querySelectorAll('.cmdk-item').forEach(el => {
+    const i = +el.dataset.i;
+    el.addEventListener('click', () => { closeSearch(); list[i].action(); });
+    el.addEventListener('mouseenter', () => {
+      box.querySelectorAll('.cmdk-item').forEach(x => x.classList.remove('selected'));
+      el.classList.add('selected');
+      _sel = i;
+    });
+  });
+}
+document.addEventListener('keydown', function(e) {
+  if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); openSearch(); return; }
+  const ov = document.getElementById('cmdkOverlay');
+  if (!ov || !ov.classList.contains('visible')) return;
+  const list = (document.getElementById('cmdkResults')._list) || [];
+  if (e.key === 'Escape')      { e.preventDefault(); closeSearch(); }
+  else if (e.key === 'ArrowDown'){ e.preventDefault(); _sel = Math.min(_sel+1, list.length-1); _high(); }
+  else if (e.key === 'ArrowUp')  { e.preventDefault(); _sel = Math.max(_sel-1, 0); _high(); }
+  else if (e.key === 'Enter')    { e.preventDefault(); if (list[_sel]) { closeSearch(); list[_sel].action(); } }
+});
+function _high() {
+  document.querySelectorAll('#cmdkResults .cmdk-item').forEach(el => {
+    el.classList.toggle('selected', +el.dataset.i === _sel);
+    if (+el.dataset.i === _sel) el.scrollIntoView({ block:'nearest' });
+  });
+}
+document.addEventListener('input', function(e) {
+  if (e.target && e.target.id === 'cmdkInput') renderSearchResults(e.target.value);
+});
+
+/* ====================== NOTIFICATIONS ====================== */
+const NOTIFICATIONS = [
+  { unread:true,  time:'5 мин назад', html:'Новая заявка <strong>REQ-2026-1042</strong> на аренду УРБ-2А-2.' },
+  { unread:true,  time:'20 мин назад',html:'Лизинг <strong>FIN-2026-0061</strong>: просрочка 3 месяца. Эскалация?' },
+  { unread:true,  time:'1 ч назад',   html:'Скоринг по <strong>REQ-2026-1041</strong> готов: B+. Можно одобрить.' },
+  { unread:true,  time:'2 ч назад',   html:'Установка <strong>RIG-184</strong> вышла из ТО, доступна для назначения.' },
+  { unread:true,  time:'3 ч назад',   html:'Договор <strong>LEASE-2026-0138</strong> завершается через 4 дня.' },
+  { unread:false, time:'Вчера',       html:'КИП парка за май превысил 78% — лучший показатель квартала.' }
+];
+function renderNotifications() {
+  document.getElementById('notifList').innerHTML = NOTIFICATIONS.map(n => `
+    <div class="notif-item ${n.unread?'unread':'read'}">
+      <div class="notif-dot"></div>
+      <div><div class="notif-text">${n.html}</div><div class="notif-time">${n.time}</div></div>
+    </div>
+  `).join('');
+  const u = NOTIFICATIONS.filter(n=>n.unread).length;
+  const b = document.getElementById('notifBadge');
+  b.textContent = u;
+  b.style.display = u > 0 ? '' : 'none';
+}
+function toggleNotifications(e) { e.stopPropagation(); document.getElementById('notifDropdown').classList.toggle('visible'); }
+function markAllRead() { NOTIFICATIONS.forEach(n => n.unread = false); renderNotifications(); showToast('Уведомления','Все отмечены как прочитанные'); }
+document.addEventListener('click', function(e) {
+  const w = document.querySelector('.notif-wrap');
+  if (w && !w.contains(e.target)) document.getElementById('notifDropdown').classList.remove('visible');
+});
+
+/* ====================== REALTIME ====================== */
+function startRealtime() {
+  setInterval(() => { renderRigs('mapRigs','mapTooltip'); renderRigs('mapRigsFull','mapTooltipFull'); }, 9000);
+  const events = [
+    ['Платёж','FIN-2026-0078: ежемесячный платёж 920 000 ₽ принят'],
+    ['Заявка','REQ-2026-1043 от ГК «УралНедра» на 5 смен'],
+    ['Сервис','RIG-184 вышла из ТО, готова к назначению'],
+    ['Скоринг','REQ-2026-1041: документы получены, скоринг в работе']
+  ];
+  let i = 0;
+  setInterval(() => {
+    const ev = events[i % events.length];
+    showToast(ev[0], ev[1]);
+    i++;
+  }, 20000);
+}
+
+/* ====================== INIT ====================== */
+renderInsights();
+renderTopClients();
+renderDemand();
+renderTopContracts();
+renderMap('');
+renderContracts();
+renderRequests();
+renderClients();
+renderNotifications();
+setTimeout(() => showToast('Доброе утро', 'КИП парка: 78% · 6 заявок в очереди'), 700);
+startRealtime();
+</script>
+
+</body>
+</html>
