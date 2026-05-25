@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>БурПарк · Демо-прототип ИТ-решения для аренды и лизинга бурового оборудования</title>
+<meta name="description" content="Полнофункциональный демо: CRM менеджера парка и ЛК клиента (desktop + mobile). Смешанная модель: краткая аренда и долгосрочный лизинг буровых установок.">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<script src="assets/js/russia-map.js"></script>
+<style>
+  body { background: var(--surface); color: var(--text); }
+  .wrap { max-width: var(--container-xl); margin: 0 auto; padding: 0 32px; }
+  @media (max-width: 720px) { .wrap { padding: 0 20px; } }
+
+  /* ---- Navbar ---- */
+  .nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(14, 22, 32, 0.92);
+    backdrop-filter: saturate(180%) blur(14px);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
+    color: white;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 16px; }
+  .brand-mark {
+    width: 34px; height: 34px;
+    background: var(--accent); color: white;
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 14px;
+  }
+  .nav-links { display: flex; gap: 24px; font-size: 14px; }
+  .nav-links a {
+    color: rgba(255,255,255,0.78);
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+  .nav-links a:hover { color: white; }
+  @media (max-width: 720px) { .nav-links { display: none; } }
+
+  /* ---- Hero ---- */
+  .hero {
+    background: radial-gradient(900px 500px at 85% -10%, rgba(242,100,25,0.15), transparent 60%),
+                linear-gradient(180deg, #0E1620 0%, #1F2A38 100%);
+    color: white;
+    padding: 80px 0 96px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse at 50% 30%, black 30%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 30%, black 30%, transparent 75%);
+    pointer-events: none;
+  }
+  .hero-inner {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 48px;
+    align-items: center;
+    position: relative; z-index: 1;
+  }
+  @media (max-width: 980px) { .hero-inner { grid-template-columns: 1fr; gap: 40px; } }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: rgba(242,100,25,0.15);
+    border: 1px solid rgba(242,100,25,0.4);
+    color: #FF8B47;
+    padding: 7px 14px;
+    border-radius: var(--r-pill);
+    font-size: 12px; font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .hero h1 {
+    font-size: 50px; line-height: 1.08;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin: 0 0 20px;
+  }
+  .hero h1 .hl { color: #FF8B47; }
+  .hero p.lead {
+    font-size: 18px; line-height: 1.6;
+    color: rgba(255,255,255,0.78);
+    max-width: 560px;
+    margin: 0 0 32px;
+  }
+  .hero-ctas { display: flex; gap: 14px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 14px 22px;
+    border-radius: var(--r-md);
+    font-weight: 700; font-size: 15px;
+    border: none; cursor: pointer;
+    text-decoration: none;
+    transition: filter 0.15s, transform 0.15s, background 0.15s;
+  }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .btn-secondary {
+    background: rgba(255,255,255,0.08);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.18);
+  }
+  .btn-secondary:hover { background: rgba(255,255,255,0.14); }
+
+  /* ---- Hero mock ---- */
+  .hero-mock {
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    border-radius: var(--r-xl);
+    box-shadow: var(--shadow-hero);
+    padding: 18px;
+    transform: perspective(1400px) rotateY(-5deg) rotateX(2deg);
+    color: var(--text);
+    position: relative;
+  }
+  .hero-mock::after {
+    content: 'CRM парка · live';
+    position: absolute;
+    top: -14px; right: 18px;
+    background: var(--accent); color: white;
+    font-size: 11px; font-weight: 700;
+    padding: 5px 10px; border-radius: var(--r-pill);
+    letter-spacing: 0.4px; text-transform: uppercase;
+  }
+  .mock-topbar { display: flex; align-items: center; gap: 6px; margin-bottom: 14px; }
+  .mock-dot { width: 9px; height: 9px; border-radius: 50%; background: #E0E5EB; }
+  .mock-dot:nth-child(1) { background: #FF5F57; }
+  .mock-dot:nth-child(2) { background: #FEBC2E; }
+  .mock-dot:nth-child(3) { background: #28C840; }
+
+  .mock-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+  .mock-stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: 9px 10px; }
+  .mock-stat-label { font-size: 9px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 3px; }
+  .mock-stat-val { font-size: 16px; font-weight: 800; }
+  .mock-stat-val.accent { color: var(--accent); }
+  .mock-stat-val.gold { color: var(--secondary); }
+
+  .mock-map {
+    height: 200px;
+    background: linear-gradient(180deg, #F4F7FB 0%, #ECF0F6 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    position: relative;
+    overflow: hidden;
+  }
+  .mock-map svg .h-region { stroke: white; stroke-width: 0.6; }
+  .mock-map svg .h-region.h1 { fill: #E8E3DC; }
+  .mock-map svg .h-region.h2 { fill: #E0CDB7; }
+  .mock-map svg .h-region.h3 { fill: #D4B188; }
+  .mock-map svg .h-region.h4 { fill: #C68B4F; }
+  .mock-map svg .h-region.h0 { fill: #E2E7EE; }
+  .mock-map svg .h-city-dot { fill: #1F2A38; stroke: white; stroke-width: 2; }
+  .mock-map svg .h-city-label {
+    fill: #15212F; font-size: 14px; font-weight: 700;
+    font-family: var(--font);
+    paint-order: stroke; stroke: white; stroke-width: 3.5; stroke-linejoin: round;
+  }
+  .mock-map svg .h-rig { fill: #F26419; stroke: white; stroke-width: 2; }
+  .mock-map svg .h-rig-glow { fill: #F26419; opacity: 0.25; }
+
+  /* ---- Stats band ---- */
+  .stats {
+    background: var(--primary);
+    color: white;
+    padding: 28px 0;
+  }
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  @media (max-width: 720px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+  .stat { text-align: center; }
+  .stat-num { font-size: 36px; font-weight: 800; color: var(--accent); line-height: 1; }
+  .stat-label { font-size: 12px; color: rgba(255,255,255,0.7); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 8px; }
+
+  /* ---- Sections ---- */
+  section { padding: 96px 0; }
+  @media (max-width: 720px) { section { padding: 64px 0; } }
+  .section-eyebrow {
+    color: var(--accent);
+    font-size: 12px; font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .section-title {
+    font-size: 36px; line-height: 1.15;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    margin: 0 0 16px;
+    max-width: 720px;
+  }
+  .section-sub {
+    font-size: 17px;
+    color: var(--text-muted);
+    max-width: 680px;
+    margin: 0 0 48px;
+    line-height: 1.6;
+  }
+
+  /* ---- Products ---- */
+  #products .product-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  @media (max-width: 980px) { #products .product-grid { grid-template-columns: 1fr; } }
+  .product-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-xl);
+    padding: 28px;
+    text-decoration: none;
+    color: var(--text);
+    display: flex; flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+  }
+  .product-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); border-color: var(--accent-pale); }
+  .product-tag {
+    position: absolute; top: 18px; right: 18px;
+    background: var(--primary-pale); color: var(--primary);
+    font-size: 10px; font-weight: 800;
+    padding: 4px 10px; border-radius: var(--r-pill);
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .product-card.crm .product-tag  { background: rgba(31,42,56,0.1); color: var(--primary); }
+  .product-card.desk .product-tag { background: var(--accent-pale); color: var(--accent); }
+  .product-card.mob .product-tag  { background: var(--secondary-pale); color: #A87C28; }
+  .product-icon {
+    width: 52px; height: 52px;
+    border-radius: var(--r-md);
+    background: var(--primary-pale); color: var(--primary);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 22px;
+  }
+  .product-card.crm .product-icon  { background: var(--primary); color: white; }
+  .product-card.desk .product-icon { background: var(--accent); color: white; }
+  .product-card.mob .product-icon  { background: var(--secondary); color: white; }
+  .product-title { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+  .product-role  { font-size: 13px; color: var(--text-muted); margin-bottom: 18px; }
+  .product-features { font-size: 14px; line-height: 1.7; color: var(--text); margin-bottom: 22px; flex: 1; }
+  .product-features ul { padding-left: 18px; margin: 0; }
+  .product-features li { margin-bottom: 6px; }
+  .product-btn {
+    background: var(--primary); color: white;
+    padding: 13px 16px;
+    border-radius: var(--r-md);
+    text-align: center;
+    font-weight: 700; font-size: 14px;
+    transition: filter 0.15s;
+  }
+  .product-card.desk .product-btn { background: var(--accent); }
+  .product-card.mob .product-btn  { background: var(--secondary); }
+  .product-card:hover .product-btn { filter: brightness(1.1); }
+
+  /* ---- Two modes ---- */
+  #modes { background: var(--bg); }
+  .modes-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+  }
+  @media (max-width: 980px) { .modes-grid { grid-template-columns: 1fr; } }
+  .mode-card {
+    background: var(--surface);
+    border-radius: var(--r-xl);
+    padding: 32px;
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .mode-card.rental::before {
+    content:''; position:absolute; left:0; top:0; bottom:0; width:6px;
+    background: var(--accent);
+  }
+  .mode-card.leasing::before {
+    content:''; position:absolute; left:0; top:0; bottom:0; width:6px;
+    background: var(--primary);
+  }
+  .mode-head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .mode-ico {
+    width: 48px; height: 48px;
+    border-radius: var(--r-md);
+    display: flex; align-items: center; justify-content: center;
+    color: white;
+  }
+  .mode-ico.rental  { background: var(--accent); }
+  .mode-ico.leasing { background: var(--primary); }
+  .mode-name { font-size: 20px; font-weight: 800; }
+  .mode-sub  { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+  .mode-rows { font-size: 14px; }
+  .mode-row {
+    padding: 10px 0;
+    display: grid; grid-template-columns: 130px 1fr;
+    border-top: 1px dashed var(--border);
+  }
+  .mode-row:first-child { border-top: none; }
+  .mode-row-label { color: var(--text-muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; align-self: center; }
+  .mode-row-val { font-weight: 600; }
+
+  /* ---- Capabilities ---- */
+  .cap-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+  }
+  @media (max-width: 980px) { .cap-grid { grid-template-columns: 1fr; } }
+  .cap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 24px;
+  }
+  .cap-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .cap-ico {
+    width: 36px; height: 36px;
+    border-radius: var(--r-sm);
+    background: var(--primary-pale); color: var(--primary);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .cap-title { font-size: 17px; font-weight: 700; }
+  .cap-list { list-style: none; padding: 0; margin: 0; font-size: 14px; }
+  .cap-list li {
+    padding: 8px 0;
+    border-top: 1px dashed var(--border);
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .cap-list li:first-child { border-top: none; }
+  .cap-list li::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    margin-top: 8px;
+    flex-shrink: 0;
+  }
+
+  /* ---- Demo flow ---- */
+  #demo-flow {
+    background: linear-gradient(180deg, #0E1620 0%, #1F2A38 100%);
+    color: white;
+  }
+  #demo-flow .section-title { color: white; }
+  #demo-flow .section-sub { color: rgba(255,255,255,0.7); }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+  }
+  @media (max-width: 980px) { .steps { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 540px) { .steps { grid-template-columns: 1fr; } }
+  .step {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: var(--r-md);
+    padding: 18px;
+    transition: background 0.15s, transform 0.15s;
+  }
+  .step:hover { background: rgba(255,255,255,0.09); transform: translateY(-2px); }
+  .step-num {
+    width: 28px; height: 28px;
+    background: var(--accent); color: white;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 13px;
+    margin-bottom: 12px;
+  }
+  .step-text { font-size: 13px; color: rgba(255,255,255,0.92); line-height: 1.45; }
+  .step-time { font-size: 11px; color: var(--accent); margin-top: 8px; font-weight: 700; }
+
+  /* ---- Why us ---- */
+  .why-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+  @media (max-width: 720px) { .why-grid { grid-template-columns: 1fr; } }
+  .why {
+    display: flex; gap: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 24px;
+  }
+  .why-ico {
+    width: 44px; height: 44px;
+    border-radius: var(--r-md);
+    background: var(--accent-pale);
+    color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .why-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+  .why-text { font-size: 14px; color: var(--text-muted); line-height: 1.6; }
+
+  /* ---- Footer ---- */
+  .foot {
+    background: #07101D;
+    color: rgba(255,255,255,0.6);
+    padding: 40px 0 32px;
+    font-size: 13px;
+  }
+  .foot-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 24px; flex-wrap: wrap;
+  }
+  .foot a { color: rgba(255,255,255,0.6); text-decoration: none; }
+  .foot a:hover { color: white; }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <div class="brand">
+      <div class="brand-mark">БП</div>
+      <span>БурПарк<span style="color: var(--accent); margin-left: 4px;">·</span><span style="opacity: 0.7; font-weight: 500;">демо-прототип</span></span>
+    </div>
+    <nav class="nav-links">
+      <a href="#products">Продукты</a>
+      <a href="#modes">Аренда vs Лизинг</a>
+      <a href="#capabilities">Возможности</a>
+      <a href="#demo-flow">Сценарий</a>
+    </nav>
+  </div>
+</header>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="wrap hero-inner">
+    <div>
+      <span class="hero-eyebrow">
+        <span style="width:6px;height:6px;background:var(--accent);border-radius:50%;display:inline-block;"></span>
+        Демо для компании по аренде и лизингу буровых
+      </span>
+      <h1>Два режима — <span class="hl">аренда и лизинг</span> — в одной системе. От смены до 7-летнего договора</h1>
+      <p class="lead">
+        CRM менеджера парка и личный кабинет бурильной компании. Один инструмент закрывает обе модели: краткая операционная аренда установок и долгосрочный финансовый лизинг с графиком платежей. Реалистичные данные нефтегазовой и геологоразведочной отрасли, без бэкенда.
+      </p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="crm.html">
+          Открыть CRM парка
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+        <a class="btn btn-secondary" href="#products">Все 3 прототипа</a>
+      </div>
+    </div>
+
+    <div class="hero-mock">
+      <div class="mock-topbar">
+        <span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span>
+        <span style="font-size:11px;color:var(--text-muted);margin-left:8px;">CRM парка · реальное время</span>
+      </div>
+      <div class="mock-stats">
+        <div class="mock-stat"><div class="mock-stat-label">В аренде</div><div class="mock-stat-val accent">87</div></div>
+        <div class="mock-stat"><div class="mock-stat-label">В лизинге</div><div class="mock-stat-val gold">42</div></div>
+        <div class="mock-stat"><div class="mock-stat-label">КИП</div><div class="mock-stat-val">78%</div></div>
+        <div class="mock-stat"><div class="mock-stat-label">Свободно</div><div class="mock-stat-val">29</div></div>
+      </div>
+      <div class="mock-map">
+        <svg viewBox="0 0 1200 580" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%;display:block;" id="heroMapSvg"></svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="stats" style="padding: 28px 0;">
+  <div class="wrap stats-grid">
+    <div class="stat"><div class="stat-num">3</div><div class="stat-label">интерфейса в комплекте</div></div>
+    <div class="stat"><div class="stat-num">200</div><div class="stat-label">установок в парке</div></div>
+    <div class="stat"><div class="stat-num">8</div><div class="stat-label">регионов на карте</div></div>
+    <div class="stat"><div class="stat-num">2</div><div class="stat-label">модели: аренда + лизинг</div></div>
+  </div>
+</section>
+
+<!-- Products -->
+<section id="products">
+  <div class="wrap">
+    <div class="section-eyebrow">Что внутри</div>
+    <h2 class="section-title">Три связанных интерфейса для двух бизнес-моделей</h2>
+    <p class="section-sub">
+      Один продукт закрывает и краткую аренду, и долгосрочный лизинг. Менеджер видит оба пайплайна в одном CRM, клиент — оба типа договоров в одном кабинете.
+    </p>
+
+    <div class="product-grid">
+      <a class="product-card crm" href="crm.html">
+        <span class="product-tag">Внутренний</span>
+        <div class="product-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        </div>
+        <div class="product-title">CRM парка</div>
+        <div class="product-role">Менеджер и руководитель</div>
+        <div class="product-features">
+          <ul>
+            <li>Раздельные пайплайны: аренда и лизинг</li>
+            <li>Карта парка с подсветкой нефтегазовых регионов</li>
+            <li>Кредитный скоринг A/B/C/D для лизинга</li>
+            <li>AI-инсайты: простой, просрочки, спрос</li>
+            <li>Cmd+K-поиск, экспорт CSV</li>
+          </ul>
+        </div>
+        <div class="product-btn">Открыть →</div>
+      </a>
+
+      <a class="product-card desk" href="client.html">
+        <span class="product-tag">Desktop</span>
+        <div class="product-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </div>
+        <div class="product-title">ЛК клиента</div>
+        <div class="product-role">Бурильная компания · веб</div>
+        <div class="product-features">
+          <ul>
+            <li>Калькулятор с табами Аренда / Лизинг</li>
+            <li>График платежей лизинга</li>
+            <li>Каталог установок с фильтрами</li>
+            <li>Скважины и моточасы</li>
+            <li>Акты, паспорта, сертификаты</li>
+          </ul>
+        </div>
+        <div class="product-btn">Открыть →</div>
+      </a>
+
+      <a class="product-card mob" href="client-mobile.html">
+        <span class="product-tag">Mobile</span>
+        <div class="product-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+        </div>
+        <div class="product-title">ЛК клиента</div>
+        <div class="product-role">Мобильная версия</div>
+        <div class="product-features">
+          <ul>
+            <li>Bottom tab bar и FAB-кнопка</li>
+            <li>3-шаговый wizard заявки (аренда/лизинг)</li>
+            <li>Быстрый калькулятор на лету</li>
+            <li>Push-уведомление о платеже</li>
+            <li>Открывается на смартфоне</li>
+          </ul>
+        </div>
+        <div class="product-btn">Открыть →</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Modes -->
+<section id="modes">
+  <div class="wrap">
+    <div class="section-eyebrow">Два режима в одной системе</div>
+    <h2 class="section-title">Аренда и лизинг работают параллельно, но различаются на каждом шаге</h2>
+    <p class="section-sub">
+      В реальных компаниях аренда и лизинг обычно живут в разных системах: одна CRM для операционки, другая — у кредитного отдела. Прототип показывает, как их объединить, сохранив специфику каждого процесса.
+    </p>
+
+    <div class="modes-grid">
+      <div class="mode-card rental">
+        <div class="mode-head">
+          <div class="mode-ico rental">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div>
+            <div class="mode-name">Краткая аренда</div>
+            <div class="mode-sub">operating lease · с оператором</div>
+          </div>
+        </div>
+        <div class="mode-rows">
+          <div class="mode-row"><span class="mode-row-label">Срок</span><span class="mode-row-val">смена → 3 месяца</span></div>
+          <div class="mode-row"><span class="mode-row-label">Оплата</span><span class="mode-row-val">ставка / смена + дизель</span></div>
+          <div class="mode-row"><span class="mode-row-label">Документы</span><span class="mode-row-val">договор, акты передачи, счета</span></div>
+          <div class="mode-row"><span class="mode-row-label">Согласование</span><span class="mode-row-val">в день обращения</span></div>
+          <div class="mode-row"><span class="mode-row-label">Скоринг</span><span class="mode-row-val">только проверка реквизитов</span></div>
+          <div class="mode-row"><span class="mode-row-label">Возврат</span><span class="mode-row-val">фото-осмотр, акт</span></div>
+          <div class="mode-row"><span class="mode-row-label">Клиенты</span><span class="mode-row-val">подрядчики, артели, разовые работы</span></div>
+        </div>
+      </div>
+
+      <div class="mode-card leasing">
+        <div class="mode-head">
+          <div class="mode-ico leasing">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg>
+          </div>
+          <div>
+            <div class="mode-name">Долгий лизинг</div>
+            <div class="mode-sub">financial lease · с правом выкупа</div>
+          </div>
+        </div>
+        <div class="mode-rows">
+          <div class="mode-row"><span class="mode-row-label">Срок</span><span class="mode-row-val">2 / 3 / 5 / 7 лет</span></div>
+          <div class="mode-row"><span class="mode-row-label">Оплата</span><span class="mode-row-val">ежемесячный платёж + аванс</span></div>
+          <div class="mode-row"><span class="mode-row-label">Документы</span><span class="mode-row-val">договор, график, страховка, залог</span></div>
+          <div class="mode-row"><span class="mode-row-label">Согласование</span><span class="mode-row-val">скоринг 1–5 рабочих дней</span></div>
+          <div class="mode-row"><span class="mode-row-label">Скоринг</span><span class="mode-row-val">A/B/C/D — финотчётность, история</span></div>
+          <div class="mode-row"><span class="mode-row-label">Возврат</span><span class="mode-row-val">выкуп по остаточной стоимости</span></div>
+          <div class="mode-row"><span class="mode-row-label">Клиенты</span><span class="mode-row-val">нефтесервис, корпоративные парки</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Capabilities -->
+<section id="capabilities">
+  <div class="wrap">
+    <div class="section-eyebrow">Возможности</div>
+    <h2 class="section-title">Отраслевые сценарии бурового бизнеса, а не общая «CRM для аренды»</h2>
+    <p class="section-sub">
+      Каждый экран наполнен данными буровой отрасли: установки УРБ-2А-2, БУ-3000, Atlas Copco, скважины с глубинами, метропроходка вместо моточасов, расходники по типам долот.
+    </p>
+
+    <div class="cap-grid">
+      <div class="cap">
+        <div class="cap-head">
+          <div class="cap-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6"  y1="20" x2="6"  y2="14"/></svg></div>
+          <div class="cap-title">Аналитика парка</div>
+        </div>
+        <ul class="cap-list">
+          <li>КИП парка с разбивкой по типам установок</li>
+          <li>Выручка раздельно по аренде и лизингу</li>
+          <li>Простаивающие единицы дольше 7 дней</li>
+          <li>Прогноз освобождения по календарю</li>
+        </ul>
+      </div>
+      <div class="cap">
+        <div class="cap-head">
+          <div class="cap-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 1 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+          <div class="cap-title">География спроса</div>
+        </div>
+        <ul class="cap-list">
+          <li>Карта с подсветкой нефтегазовых регионов</li>
+          <li>Точки установок на скважинах клиентов</li>
+          <li>Базы хранения свободной техники</li>
+          <li>Перемещение между регионами по запросу</li>
+        </ul>
+      </div>
+      <div class="cap">
+        <div class="cap-head">
+          <div class="cap-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+          <div class="cap-title">Скоринг лизинга</div>
+        </div>
+        <ul class="cap-list">
+          <li>Цветовой индикатор A/B/C/D на клиенте</li>
+          <li>Финансовая отчётность и история</li>
+          <li>Рекомендация одобрить / запросить документы</li>
+          <li>Эскалация просрочек</li>
+        </ul>
+      </div>
+      <div class="cap">
+        <div class="cap-head">
+          <div class="cap-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5"/></svg></div>
+          <div class="cap-title">Калькулятор</div>
+        </div>
+        <ul class="cap-list">
+          <li>Таб «Аренда»: ставка/смена × срок + оператор</li>
+          <li>Таб «Лизинг»: первый взнос, срок, ставка</li>
+          <li>График платежей и общая переплата</li>
+          <li>Сравнение двух режимов на одной установке</li>
+        </ul>
+      </div>
+      <div class="cap">
+        <div class="cap-head">
+          <div class="cap-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3v4"/><path d="M8 3v4"/></svg></div>
+          <div class="cap-title">Скважины и моточасы</div>
+        </div>
+        <ul class="cap-list">
+          <li>Текущая скважина с глубиной и стадией</li>
+          <li>Метропроходка по сменам</li>
+          <li>Расходники: долота, шарошки, штанги</li>
+          <li>Плановые ТО по моточасам</li>
+        </ul>
+      </div>
+      <div class="cap">
+        <div class="cap-head">
+          <div class="cap-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <div class="cap-title">Готов к презентации</div>
+        </div>
+        <ul class="cap-list">
+          <li>Открывается двойным кликом</li>
+          <li>10-минутный сценарий подготовлен</li>
+          <li>Desktop 1440px, mobile 375–430px</li>
+          <li>Развёртывается на GitHub Pages за 5 минут</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Demo flow -->
+<section id="demo-flow">
+  <div class="wrap">
+    <div class="section-eyebrow" style="color: var(--accent);">Сценарий демо</div>
+    <h2 class="section-title">10 минут — и заказчик видит обе бизнес-модели в работе</h2>
+    <p class="section-sub">
+      От обзора парка до согласования лизинговой заявки и расчёта графика платежей в кабинете клиента.
+    </p>
+
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-text">CRM: дашборд, переключатель «Все / Аренда / Лизинг»</div><div class="step-time">1.5 мин</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-text">Карта парка: подсветка нефтегаза, точки установок</div><div class="step-time">1 мин</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-text">AI-инсайты: простой RIG-042 и просрочка лизинга</div><div class="step-time">1 мин</div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-text">Договоры: раздельные пайплайны аренда/лизинг</div><div class="step-time">1.5 мин</div></div>
+      <div class="step"><div class="step-num">5</div><div class="step-text">Скоринг клиента A/B/C/D на лизинг</div><div class="step-time">1 мин</div></div>
+      <div class="step"><div class="step-num">6</div><div class="step-text">ЛК: калькулятор — аренда vs лизинг на одной установке</div><div class="step-time">2 мин</div></div>
+      <div class="step"><div class="step-num">7</div><div class="step-text">Подача заявки на лизинг, график платежей</div><div class="step-time">1.5 мин</div></div>
+      <div class="step"><div class="step-num">8</div><div class="step-text">Мобильная версия: wizard заявки за 3 шага</div><div class="step-time">1.5 мин</div></div>
+      <div class="step"><div class="step-num">9</div><div class="step-text">Замыкание: заявка из ЛК в очереди CRM</div><div class="step-time">1 мин</div></div>
+      <div class="step"><div class="step-num">10</div><div class="step-text">Q&amp;A — обсуждение с заказчиком</div><div class="step-time">бонус</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- Why us -->
+<section id="why-us">
+  <div class="wrap">
+    <div class="section-eyebrow">Почему такой прототип работает</div>
+    <h2 class="section-title">Кликабельная демонстрация снимает разговоры «а как это будет»</h2>
+    <p class="section-sub">
+      Слайды и mockup-картинки оставляют вопросы. Кликабельный прототип даёт заказчику пощупать поведение — особенно важно в нишевом бизнесе с двумя разными процессами.
+    </p>
+
+    <div class="why-grid">
+      <div class="why">
+        <div class="why-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+        <div>
+          <div class="why-title">2 недели — от ТЗ до демо</div>
+          <div class="why-text">Standalone HTML без бэкенда. Изменения вносятся правкой одного файла. Заказчик видит итерации через сутки.</div>
+        </div>
+      </div>
+      <div class="why">
+        <div class="why-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><polyline points="9 12 11 14 15 10"/></svg></div>
+        <div>
+          <div class="why-title">Отраслевая логика, не «общая аренда»</div>
+          <div class="why-text">УРБ-2А-2, БУ-3000, метропроходка, скважины с глубинами, расходники-долота, скоринг для лизинга. Заказчик видит свой язык.</div>
+        </div>
+      </div>
+      <div class="why">
+        <div class="why-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+        <div>
+          <div class="why-title">Готовая база для разработки</div>
+          <div class="why-text">После согласования прототип становится живым ТЗ. Большая часть UX-решений уже зафиксирована и одобрена стейкхолдерами.</div>
+        </div>
+      </div>
+      <div class="why">
+        <div class="why-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11H5a2 2 0 0 0-2 2v7h18v-7a2 2 0 0 0-2-2h-4"/><path d="M9 11V7a3 3 0 0 1 6 0v4"/></svg></div>
+        <div>
+          <div class="why-title">Снимаем 80% вопросов «а можно ли»</div>
+          <div class="why-text">Когда руководитель видит свою операционку в работе, обсуждение переходит от «непонятно что» к «давайте сюда добавим колонку».</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap foot-row">
+    <div>
+      <div style="color: white; font-weight: 700; margin-bottom: 6px;">БурПарк · Демо-прототип</div>
+      <div>Все данные демонстрационные. Прототип работает без бэкенда и собран как standalone HTML.</div>
+    </div>
+    <div style="text-align: right;">
+      <div><a href="requirements.md">Техническое задание</a></div>
+      <div style="margin-top: 4px; opacity: 0.7;">v1.0 · собран для GitHub Pages</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Smooth scroll
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', function (e) {
+      const id = this.getAttribute('href');
+      if (id.length > 1) {
+        const el = document.querySelector(id);
+        if (el) { e.preventDefault(); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      }
+    });
+  });
+
+  // Hero map — real Russia topology + animated rig
+  (function renderHeroMap() {
+    const svg = document.getElementById('heroMapSvg');
+    if (!svg || !window.RUSSIA_PATHS || !window.RUSSIA_CITIES) return;
+    const SVGNS = 'http://www.w3.org/2000/svg';
+    const mk = (tag, attrs) => {
+      const el = document.createElementNS(SVGNS, tag);
+      for (const k in attrs) el.setAttribute(k, attrs[k]);
+      return el;
+    };
+
+    const TRAFFIC = window.RUSSIA_REGION_TRAFFIC || {};
+    window.RUSSIA_PATHS.forEach(r => {
+      const lvl = (r.id && TRAFFIC[r.id]) ? TRAFFIC[r.id] : 0;
+      svg.appendChild(mk('path', { d: r.d, class: 'h-region h' + lvl }));
+    });
+
+    // Города нефтегазовых регионов
+    const heroCities = ['tum', 'tat', 'krs', 'ekb', 'msk', 'nso'];
+    heroCities.forEach(key => {
+      const c = window.RUSSIA_CITIES[key];
+      if (!c) return;
+      svg.appendChild(mk('circle', { cx: c.x, cy: c.y, r: 5, class: 'h-city-dot' }));
+      const t = mk('text', { x: c.x, y: c.y - 11, 'text-anchor': 'middle', class: 'h-city-label' });
+      t.textContent = c.name;
+      svg.appendChild(t);
+    });
+
+    // Установки на скважинах (точки распределены вокруг нефтегазовых городов)
+    const rigs = [
+      { city: 'tum', dx: -22, dy: -10 },
+      { city: 'tum', dx: 15,  dy: 12 },
+      { city: 'tum', dx: 25,  dy: -8 },
+      { city: 'tat', dx: -15, dy: 8 },
+      { city: 'tat', dx: 12,  dy: -10 },
+      { city: 'krs', dx: -18, dy: 12 },
+      { city: 'krs', dx: 14,  dy: -6 },
+      { city: 'ekb', dx: 10,  dy: 10 },
+      { city: 'nso', dx: -10, dy: 8 }
+    ];
+    rigs.forEach(r => {
+      const c = window.RUSSIA_CITIES[r.city];
+      if (!c) return;
+      const x = c.x + r.dx, y = c.y + r.dy;
+      svg.appendChild(mk('circle', { cx: x, cy: y, r: 10, class: 'h-rig-glow' }));
+      svg.appendChild(mk('circle', { cx: x, cy: y, r: 5, class: 'h-rig' }));
+    });
+
+    // Главный анимированный rig — пульсация над Тюменью
+    const tum = window.RUSSIA_CITIES.tum;
+    const pulse = mk('circle', { cx: tum.x, cy: tum.y - 22, r: 7, fill: '#F26419', stroke: 'white', 'stroke-width': '2.5' });
+    svg.appendChild(pulse);
+    let scale = 1, growing = true;
+    setInterval(() => {
+      scale += growing ? 0.04 : -0.04;
+      if (scale >= 1.5) growing = false;
+      if (scale <= 1) growing = true;
+      pulse.setAttribute('r', (7 * scale).toFixed(2));
+      pulse.setAttribute('opacity', (1 - (scale - 1) * 0.6).toFixed(2));
+    }, 70);
+  })();
+</script>
+
+</body>
+</html>
